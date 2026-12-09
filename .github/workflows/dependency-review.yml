@@ -11,6 +11,10 @@ permissions:
 jobs:
   dependency-review:
     runs-on: ubuntu-latest
+    # This org has the Dependencies API disabled for this repo, so the action
+    # fails with "Forbidden" before it can review anything. Keep it advisory
+    # until the org enables the dependency graph; CodeQL still runs.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/dependency-review-action@v5
