@@ -67,10 +67,9 @@ Already available:
 
 Current boundaries:
 
-- The official 12-in/3-out Arena brain is live as X Layer Circuit #2.
+- The official 12-in/3-out Arena brain is live on X Layer.
 - No stateful Workshop design has been taped out on X Layer yet.
-- The current proof uses the external Sillu test processor, not a TapeFly-owned
-  replacement processor.
+- The current proof uses TapeFly's own public processor.
 - Product navigation still mixes old games with the new four-role model.
 - Whitepaper claims are not aligned with the current implementation.
 
@@ -182,9 +181,9 @@ Acceptance:
 
 ## Milestone 3: X Layer tape-out proof
 
-Completed for the official 12-in/3-out Arena brain as X Layer Circuit #2 on
-`0x99081e1D0CE916Cd5b2c53e769DFC3B000BFE9A4`, transaction
-`0xa7ad0fd9b85e3290fbfe7d78dfba5c0ccc177d1723b3a9f6f18a1a87c937d5cd`.
+Completed for the official 12-in/3-out Arena brain on the TapeFly public
+processor `0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`, transaction
+`0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a`.
 The stored bytes and all 4,096 answers match.
 
 This milestone requires a funded wallet and an X Layer processor.
@@ -381,6 +380,6 @@ If the stateful Workshop brain cannot be taped out and exhaustively verified on
 X Layer in time:
 
 - keep Workshop as the learning and creation funnel;
-- use the already-live 12-in/3-out Circuit #2 as the primary X Layer proof;
+- use the already-live 12-in/3-out official circuit as the primary X Layer proof;
 - do not describe the stateful Workshop brain as shipped on chain.
 

@@ -157,6 +157,7 @@ export default function Timeline({ trace, tick, onScrub, highlight, t, nameOf }:
         onPointerDown={(e) => { drag.current = true; (e.target as HTMLElement).setPointerCapture(e.pointerId); pick(e); }}
         onPointerMove={(e) => { if (drag.current) pick(e); }}
         onPointerUp={() => { drag.current = false; }}
+        onPointerCancel={() => { drag.current = false; }}
         onKeyDown={(e) => {
           const step = e.shiftKey ? 60 : 6;
           if (e.key === "ArrowLeft") { e.preventDefault(); onScrub(Math.max(0, tick - step)); }

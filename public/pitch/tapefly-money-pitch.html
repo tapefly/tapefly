@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TapeFly 商业 Pitch · 我们靠什么赚钱</title>
+<style>
+  :root{
+    --bg:#06191e; --panel:#0c252b; --line:#1f4148; --chalk:#e8f0eb; --fog:#8ba9a5;
+    --amber:#f2b64b; --green:#a3e36a; --red:#f0454f; --blue:#86a7d6; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--chalk);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  section{min-height:100vh;display:flex;align-items:center;border-bottom:1px solid var(--line);padding:64px 0}
+  .inner{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;width:100%}
+  .inner.single{grid-template-columns:1fr;max-width:820px;margin:0 auto;text-align:center}
+  .kicker{font:700 12px var(--mono);letter-spacing:.18em;color:var(--amber);margin:0 0 12px}
+  h1{font-size:clamp(38px,6vw,68px);line-height:1.08;margin:0 0 20px;letter-spacing:-.02em}
+  h2{font-size:clamp(28px,4.4vw,46px);line-height:1.15;margin:0 0 18px}
+  p{font-size:17px;color:var(--fog);margin:0 0 14px}
+  .big{font-size:20px;color:var(--chalk)}
+  b.hl{color:var(--amber)}
+  b.gr{color:var(--green)}
+  b.rd{color:var(--red)}
+  svg{max-width:100%;height:auto;display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:12px 0}
+  .card b{display:block;font-size:19px;margin-bottom:4px}
+  .card span{color:var(--fog);font-size:14px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row .card{flex:1;min-width:190px}
+  .pill{display:inline-block;font:700 12px var(--mono);padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--fog);margin:3px 4px}
+  .pill.a{color:var(--amber);border-color:var(--amber)}
+  .pill.g{color:var(--green);border-color:var(--green)}
+  .pill.r{color:var(--red);border-color:var(--red)}
+  table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{color:var(--amber);font:700 13px var(--mono)}
+  .num{font:800 34px var(--mono);color:var(--amber);margin:6px 0}
+  .note{font:12px var(--mono);color:var(--fog)}
+  .cta{display:inline-block;background:var(--amber);color:#1a1220;font-weight:800;padding:14px 26px;border-radius:12px;text-decoration:none;font-size:18px;margin-top:16px}
+  .nav{position:fixed;top:0;left:0;right:0;background:rgba(6,25,30,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:9;padding:10px 24px;font:12px var(--mono)}
+  .nav a{color:var(--fog);text-decoration:none;margin-right:16px}
+  .nav a:hover{color:var(--amber)}
+  header{padding-top:56px}
+  @media(max-width:860px){.inner{grid-template-columns:1fr;gap:24px}section{padding:44px 0}.wrap{padding:0 18px}}
+  @media print{section{min-height:auto;page-break-after:always}.nav{display:none}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="#s1">01 生意</a><a href="#s2">02 别人</a><a href="#s3">03 洞察</a><a href="#s4">04 产品</a>
+  <a href="#s5">05 赚钱</a><a href="#s6">06 不发币</a><a href="#s7">07 护城河</a><a href="#s8">08 现状</a><a href="#s9">09 目标</a>
+</nav>
+
+<!-- 1 -->
+<section id="s1"><div class="wrap inner">
+<div>
+  <p class="kicker">TAPEFLY · BUSINESS PITCH · 2026</p>
+  <h1>让玩家自己搭的<br><b class="hl">大脑</b>，变成资产。</h1>
+  <p class="big">我们做一门很朴素的生意：<br>帮玩家把机器果蝇的 NAND 大脑做得更好、赢下比赛，再<b class="hl">流片</b>成链上电路，被别的游戏和硬件使用。</p>
+  <p>钱来自<b class="hl">真实使用</b>：流片加工费、大脑市场交易、身份凭证、复用分成。<br><b class="gr">不靠发币，不承诺收益，不卖"充钱才能玩"。</b></p>
+  <span class="pill a">免费游戏</span><span class="pill g">可验证电路</span><span class="pill">X Layer 流片</span>
+</div>
+<svg viewBox="0 0 420 340" role="img" aria-label="一只机器果蝇，大脑是发光的 NAND 电路">
+  <ellipse cx="210" cy="180" rx="150" ry="120" fill="#0c252b" stroke="#1f4148" stroke-width="2"/>
+  <ellipse cx="210" cy="180" rx="120" ry="94" fill="none" stroke="#1f4148" stroke-dasharray="4 8"/>
+  <g transform="translate(210,180)">
+    <ellipse cx="-46" cy="-26" rx="52" ry="22" transform="rotate(-32 -46 -26)" fill="#86a7d6" opacity=".45" stroke="#e8f0eb" stroke-width="1.5"/>
+    <ellipse cx="46" cy="-26" rx="52" ry="22" transform="rotate(32 46 -26)" fill="#86a7d6" opacity=".45" stroke="#e8f0eb" stroke-width="1.5"/>
+    <ellipse cx="0" cy="10" rx="40" ry="54" fill="#d99a4e" stroke="#1a1220" stroke-width="3"/>
+    <ellipse cx="0" cy="-24" rx="26" ry="22" fill="#d99a4e" stroke="#1a1220" stroke-width="3"/>
+    <circle cx="-15" cy="-30" r="11" fill="#f0454f"/><circle cx="15" cy="-30" r="11" fill="#f0454f"/>
+    <rect x="-20" y="-2" width="40" height="26" rx="6" fill="#f2b64b" stroke="#1a1220" stroke-width="2"/>
+    <path d="M-10 9h20M-10 17h20" stroke="#1a1220" stroke-width="2"/>
+    <path d="M-6 -44L-16 -66M6 -44L16 -66" stroke="#f2b64b" stroke-width="3"/>
+    <path d="M-34 24L-58 46M34 24L58 46" stroke="#d99a4e" stroke-width="3"/>
+  </g>
+  <text x="210" y="326" text-anchor="middle" fill="#8ba9a5" font-family="monospace" font-size="12">玩家的大脑 = 可验证、可流片、可复用的电路</text>
+</svg>
+</div></section>
+
+<!-- 2 -->
+<section id="s2"><div class="wrap inner">
+<div>
+  <p class="kicker">02 · 先看别人怎么赚钱</p>
+  <h2>两个样本：<br>EmberWorld 和 FabX</h2>
+  <div class="card"><b>EmberWorld（没发币）</b><span>卖 3,333 张 Pass（首发 0.088 OKB），功能型 NFT：5 张才能完整自动战斗、拿每日金币。金币/FAB 可交易。275 个地址持 3,333 张卡，人均约 12 张。收入 = 卖通行证。</span></div>
+  <div class="card"><b>FabX（发了 $FAB）</b><span>卖"铲子"：用户花 OKB 买 NAND/LATCH 晶体管 → 流片烧掉 → 电路挖 $FAB。活跃矿工 6,573 人、每天产 7,200 FAB。收入 = 卖元件 + 流片费 + 1% 交易税。</span></div>
+  <p class="note">数据来自公开报道与社区统计，非官方财报。</p>
+</div>
+<svg viewBox="0 0 440 340" role="img" aria-label="两座赚钱机器对比">
+  <rect x="20" y="30" width="190" height="250" rx="12" fill="#0c252b" stroke="#1f4148"/>
+  <rect x="230" y="30" width="190" height="250" rx="12" fill="#0c252b" stroke="#1f4148"/>
+  <text x="115" y="62" text-anchor="middle" fill="#f2b64b" font-family="monospace" font-weight="bold">EmberWorld</text>
+  <text x="325" y="62" text-anchor="middle" fill="#86a7d6" font-family="monospace" font-weight="bold">FabX</text>
+  <g fill="#8ba9a5" font-size="12" font-family="monospace">
+    <text x="42" y="100">① 卖 Pass NFT</text><text x="42" y="130">② 5张=完整体验</text><text x="42" y="160">③ 每天产金币</text>
+    <text x="252" y="100">① 卖晶体管</text><text x="252" y="130">② 流片燃烧</text><text x="252" y="160">③ 市场抽1%</text>
+  </g>
+  <path d="M60 200l30 24 40-40" stroke="#f2b64b" stroke-width="3" fill="none"/>
+  <path d="M270 200l30 24 40-40" stroke="#86a7d6" stroke-width="3" fill="none"/>
+  <text x="115" y="262" text-anchor="middle" fill="#f2b64b" font-family="monospace" font-size="12">卖"入场券"</text>
+  <text x="325" y="262" text-anchor="middle" fill="#86a7d6" font-family="monospace" font-size="12">卖"铲子+加工"</text>
+  <text x="220" y="320" text-anchor="middle" fill="#e8f0eb" font-size="14">共同点：收入都来自真实花钱的商品或服务</text>
+</svg>
+</div></section>
+
+<!-- 3 -->
+<section id="s3"><div class="wrap inner single">
+  <p class="kicker">03 · 关键洞察</p>
+  <h2>他们卖的是<b class="hl">入场券</b>和<b class="hl">铲子</b>，<br>我们卖的是<b class="gr">大脑的使用权</b>。</h2>
+  <p class="big">EmberWorld 的电路是固定的 100 道题，玩家只能"配置策略"；FabX 的电路是矿机，但目标是省门挖币。</p>
+  <p class="big">我们不一样：<b class="hl">玩家自己从零搭出任意 NAND 大脑</b>，4,096 种输入全量核对，赢了比赛能流片成链上电路，还能被别的游戏和硬件调用。</p>
+  <div class="row">
+    <div class="card"><b>别人：电路是工具</b><span>用于自动战斗或挖矿，玩家不真正拥有</span></div>
+    <div class="card"><b>我们：电路是身份</b><span>可验证、可交易、可流片、可跨场景复用</span></div>
+  </div>
+  <svg viewBox="0 0 640 130" role="img" aria-label="从大脑到资产的价值链">
+    <g font-family="monospace" font-size="13" fill="#e8f0eb" text-anchor="middle">
+      <rect x="10" y="35" width="130" height="58" rx="8" fill="#0c252b" stroke="#f2b64b"/><text x="75" y="70">自己搭大脑</text>
+      <rect x="175" y="35" width="130" height="58" rx="8" fill="#0c252b" stroke="#a3e36a"/><text x="240" y="70">全量验证</text>
+      <rect x="340" y="35" width="130" height="58" rx="8" fill="#0c252b" stroke="#86a7d6"/><text x="405" y="70">比赛/流片</text>
+      <rect x="505" y="35" width="125" height="58" rx="8" fill="#0c252b" stroke="#f0454f"/><text x="567" y="70">跨场景复用</text>
+    </g>
+    <g stroke="#8ba9a5" stroke-width="2" fill="none"><path d="M140 64h32M305 64h32M470 64h32"/></g>
+  </svg>
+</div></section>
+
+<!-- 4 -->
+<section id="s4"><div class="wrap inner">
+<div>
+  <p class="kicker">04 · 产品长什么样</p>
+  <h2>先免费好玩，<br>再把"最优大脑"变成生意</h2>
+  <div class="card"><b>① 免费游戏（已上线）</b><span>俯视角竞技场 roguelite：11 种果蝇突变、15 把武器、65 件道具、Combo、波中三选一。免钱包、免登录、免充值。</span></div>
+  <div class="card"><b>② 每日挑战 + 三榜</b><span>同一天所有人同一张图：最少 NAND、最低深度、最快通关。可重放、服务端重算，作弊无效。</span></div>
+  <div class="card"><b>③ 大脑对战 + 流片</b><span>玩家大脑 vs 玩家大脑；赢了可一键流片成 X Layer 的 Circuit NFT。</span></div>
+  <div class="card"><b>④ 复用分成</b><span>别的游戏/硬件调用你的电路 NFT → 原作者获得分成。</span></div>
+</div>
+<svg viewBox="0 0 420 380" role="img" aria-label="产品飞轮">
+  <g fill="none" stroke="#1f4148" stroke-width="2"><circle cx="210" cy="190" r="140"/></g>
+  <g text-anchor="middle" font-family="monospace" font-size="12">
+    <circle cx="210" cy="62" r="38" fill="#0c252b" stroke="#f2b64b" stroke-width="2"/><text x="210" y="58" fill="#f2b64b">免费</text><text x="210" y="74" fill="#8ba9a5">好玩</text>
+    <circle cx="338" cy="190" r="38" fill="#0c252b" stroke="#a3e36a" stroke-width="2"/><text x="338" y="186" fill="#a3e36a">每日</text><text x="338" y="202" fill="#8ba9a5">挑战</text>
+    <circle cx="210" cy="318" r="38" fill="#0c252b" stroke="#86a7d6" stroke-width="2"/><text x="210" y="314" fill="#86a7d6">流片</text><text x="210" y="330" fill="#8ba9a5">成资产</text>
+    <circle cx="82" cy="190" r="38" fill="#0c252b" stroke="#f0454f" stroke-width="2"/><text x="82" y="186" fill="#f0454f">复用</text><text x="82" y="202" fill="#8ba9a5">分成</text>
+  </g>
+  <g fill="none" stroke="#8ba9a5" stroke-width="2" marker-end="url(#a)">
+    <path d="M250 78 Q310 100 330 155"/><path d="M325 225 Q290 290 240 310"/>
+    <path d="M170 310 Q105 285 88 225"/><path d="M95 150 Q125 85 175 70"/>
+  </g>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L8 3L0 6z" fill="#8ba9a5"/></marker></defs>
+  <text x="210" y="195" text-anchor="middle" fill="#e8f0eb" font-size="15" font-weight="bold">越玩越值钱</text>
+</svg>
+</div></section>
+
+<!-- 5 -->
+<section id="s5"><div class="wrap inner single">
+  <p class="kicker">05 · 核心：钱从哪来</p>
+  <h2>四层收入，<br>全部来自<b class="hl">真实使用</b></h2>
+  <div class="row" style="margin-top:18px">
+    <div class="card"><b>① 流片加工费 <span class="pill a">已上线</span></b><span>玩家自愿把大脑流片：BEM 买 NAND（0.01/门）+ OKB 流片费 + gas。这是"加工费"，不是"门票"。</span></div>
+    <div class="card"><b>② 大脑市场交易 <span class="pill g">待做</span></b><span>玩家买卖经过验证的 NAND 大脑，平台抽 1–2% 手续费。参考 FabX 电路市场的 1%。</span></div>
+    <div class="card"><b>③ 身份凭证 <span class="pill">待做</span></b><span>赛季通行证 / Passport：获得排位资格、额外挑战、流片折扣、大脑仓库槽位。<b class="rd">不是"买卡才能玩"</b>。</span></div>
+    <div class="card"><b>④ 复用分成 <span class="pill">长期</span></b><span>别的游戏/硬件调用你的电路 NFT → 原作者分成。我们赚生态抽成，玩家赚调用费。</span></div>
+  </div>
+  <svg viewBox="0 0 660 220" role="img" aria-label="收入金字塔">
+    <polygon points="330,20 470,200 190,200" fill="#0c252b" stroke="#f2b64b" stroke-width="2"/>
+    <polygon points="330,80 405,200 255,200" fill="#132c33" stroke="#a3e36a" stroke-width="1.5"/>
+    <polygon points="330,135 367,200 293,200" fill="#19363d" stroke="#86a7d6" stroke-width="1.5"/>
+    <g font-family="monospace" font-size="12" text-anchor="middle">
+      <text x="330" y="120" fill="#8ba9a5">身份凭证</text><text x="330" y="168" fill="#8ba9a5">市场交易</text><text x="330" y="192" fill="#e8f0eb">流片费</text>
+    </g>
+    <text x="330" y="214" text-anchor="middle" fill="#f2b64b" font-size="12">底座越厚（真实使用越多），上层收入越稳</text>
+  </svg>
+  <p class="big" style="margin-top:14px">一句话：<b class="hl">玩家为"把大脑做得更好、用得更多"付钱，我们不为"入场"设门槛。</b></p>
+</div></section>
+
+<!-- 6 -->
+<section id="s6"><div class="wrap inner">
+<div>
+  <p class="kicker">06 · 为什么不发币</p>
+  <h2>不发币，<br>反而更长久</h2>
+  <table>
+    <tr><th>做法</th><th>EmberWorld / FabX</th><th>TapeFly</th></tr>
+    <tr><td>自家代币</td><td>FabX 发 $FAB</td><td><b class="gr">不发</b></td></tr>
+    <tr><td>赚钱方式</td><td>卖 Pass / 卖铲子 / 挖矿产出</td><td>加工费 / 交易 / 复用</td></tr>
+    <tr><td>固定收益</td><td>社区测算年化 672%（风险）</td><td><b class="gr">不承诺</b></td></tr>
+    <tr><td>入门门槛</td><td>5 张 Pass 才完整</td><td><b class="gr">免费玩全部</b></td></tr>
+    <tr><td>付费动机</td><td>回本、产出</td><td>赢比赛、省门数、被复用</td></tr>
+  </table>
+  <p style="margin-top:16px">不发币不是清高，是<b class="hl">避开死亡螺旋</b>：没有币价锚定收益，就不需要不断拉新接盘；没有固定日收益，就不会被工作室刷垮。</p>
+</div>
+<svg viewBox="0 0 420 340" role="img" aria-label="死循环 versus 正循环">
+  <text x="210" y="30" text-anchor="middle" fill="#f0454f" font-family="monospace" font-size="13">发币+固定收益：死亡螺旋</text>
+  <g font-family="monospace" font-size="11" fill="#8ba9a5" text-anchor="middle">
+    <rect x="130" y="50" width="160" height="34" rx="6" fill="#0c252b" stroke="#f0454f"/><text x="210" y="72">承诺每天产出</text>
+    <rect x="130" y="100" width="160" height="34" rx="6" fill="#0c252b" stroke="#f0454f"/><text x="210" y="122">工作室涌入</text>
+    <rect x="130" y="150" width="160" height="34" rx="6" fill="#0c252b" stroke="#f0454f"/><text x="210" y="172">通胀 / 收益下降</text>
+    <rect x="130" y="200" width="160" height="34" rx="6" fill="#0c252b" stroke="#f0454f"/><text x="210" y="222">真实玩家离开</text>
+  </g>
+  <g stroke="#f0454f" stroke-width="2" fill="none"><path d="M210 84v16M210 134v16M210 184v16"/></g>
+  <text x="210" y="270" text-anchor="middle" fill="#a3e36a" font-family="monospace" font-size="13">不发币 + 真实使用：正循环</text>
+  <text x="210" y="300" text-anchor="middle" fill="#a3e36a" font-family="monospace" font-size="12">更好大脑 → 赢 / 流片 → 被复用 → 作者分成</text>
+</svg>
+</div></section>
+
+<!-- 7 -->
+<section id="s7"><div class="wrap inner single">
+  <p class="kicker">07 · 护城河</p>
+  <h2>他们没有的东西，<br>就是我们最深的护城河</h2>
+  <div class="row">
+    <div class="card"><b>玩家真正拥有电路</b><span>EmberWorld 用固定题库配置策略；我们让玩家从零搭建任意 NAND 大脑。</span></div>
+    <div class="card"><b>4,096 全量验证</b><span>所有输入逐一核对，谁都能重算。不是"看起来能跑"。</span></div>
+    <div class="card"><b>流片即资产</b><span>大脑上 X Layer 成可执行 Circuit NFT，任何游戏/硬件都能调用。</span></div>
+    <div class="card"><b>免费层真免费</b><span>第一关、每日挑战、第一场对战都不需要买卡。</span></div>
+  </div>
+  <svg viewBox="0 0 620 160" role="img" aria-label="电路 NFT 跨场景复用">
+    <g font-family="monospace" font-size="12" text-anchor="middle">
+      <rect x="250" y="50" width="120" height="60" rx="10" fill="#0c252b" stroke="#f2b64b" stroke-width="2"/>
+      <text x="310" y="78" fill="#f2b64b">你的大脑</text><text x="310" y="96" fill="#8ba9a5">Circuit NFT</text>
+      <rect x="40" y="50" width="120" height="60" rx="10" fill="#0c252b" stroke="#a3e36a"/><text x="100" y="85" fill="#a3e36a">游戏A</text>
+      <rect x="460" y="50" width="120" height="60" rx="10" fill="#0c252b" stroke="#86a7d6"/><text x="520" y="85" fill="#86a7d6">游戏B</text>
+      <rect x="40" y="115" width="120" height="38" rx="8" fill="#0c252b" stroke="#f0454f"/><text x="100" y="139" fill="#f0454f">智能硬件</text>
+      <rect x="460" y="115" width="120" height="38" rx="8" fill="#0c252b" stroke="#f0454f"/><text x="520" y="139" fill="#f0454f">FabX 网表</text>
+    </g>
+    <g stroke="#8ba9a5" stroke-width="1.5" fill="none"><path d="M250 80L160 80M370 80L460 80M270 100L160 130M350 100L460 130"/></g>
+  </svg>
+</div></section>
+
+<!-- 8 -->
+<section id="s8"><div class="wrap inner">
+<div>
+  <p class="kicker">08 · 不是 PPT，已经有东西了</p>
+  <h2>今天已经上线</h2>
+  <div class="card"><b>✅ 免费游戏（tapefly.xyz/run）</b><span>Brotato 式俯视角肉鸽：11 角色、15 武器、65 道具、Combo、三选一、商店。</span></div>
+  <div class="card"><b>✅ 流片加工费（已通）</b><span>X Layer 链上流片：BEM 买 NAND + OKB 流片费，全量验证通过才允许签名。</span></div>
+  <div class="card"><b>✅ 服务端权威验证 API</b><span>每日种子、三榜、无头重算、反脚本限频——作弊和无脑脚本都过不了。</span></div>
+  <div class="card"><b>✅ CrazyGames 已提交</b><span>Basic Launch 进入审核，免费流量渠道。</span></div>
+  <p class="note">下一步要做的：每日挑战三榜落地 → 大脑市场 → 功能型 Passport → 复用分成。</p>
+</div>
+<svg viewBox="0 0 420 340" role="img" aria-label="已上线与待做">
+  <rect x="20" y="20" width="380" height="300" rx="14" fill="#0c252b" stroke="#1f4148"/>
+  <text x="40" y="55" fill="#a3e36a" font-family="monospace" font-size="14">已上线 ✅</text>
+  <g font-family="monospace" font-size="12" fill="#e8f0eb">
+    <text x="40" y="90">· 免费游戏 V5</text><text x="40" y="118">· 链上流片 + 全量验证</text>
+    <text x="40" y="146">· 权威验证 API / 反脚本</text><text x="40" y="174">· CrazyGames 审核中</text>
+  </g>
+  <line x1="40" y1="196" x2="380" y2="196" stroke="#1f4148"/>
+  <text x="40" y="226" fill="#f2b64b" font-family="monospace" font-size="14">接下来 →</text>
+  <g font-family="monospace" font-size="12" fill="#8ba9a5">
+    <text x="40" y="260">· 每日挑战 + 三榜</text><text x="40" y="288">· 大脑市场 → 功能型 Passport</text>
+    <text x="40" y="312">· 跨游戏复用分成</text>
+  </g>
+</svg>
+</div></section>
+
+<!-- 9 -->
+<section id="s9"><div class="wrap inner single">
+  <p class="kicker">09 · 核心目标</p>
+  <h1 style="font-size:clamp(34px,5vw,58px)">把"最优大脑"变成<br><b class="hl">可竞争、可验证、可流片、可复用</b><br>的玩家资产。</h1>
+  <p class="big" style="max-width:720px;margin:18px auto">我们不发币、不设付费墙、不承诺收益。<br>我们靠玩家<b class="hl">自愿把大脑做得更好、用得更多</b>来赚钱。</p>
+  <div class="row" style="max-width:780px;margin:14px auto">
+    <div class="card"><b class="gr">30 天</b><span>每日挑战 + 三榜上线，把免费游戏变成"每天回来"的游戏</span></div>
+    <div class="card"><b class="gr">60 天</b><span>大脑市场 + 功能型 Passport，收入从"流片费"扩到"交易+身份"</span></div>
+    <div class="card"><b class="gr">90 天</b><span>大脑对战 + 复用分成试点，验证"可执行大脑发行层"</span></div>
+  </div>
+  <a class="cta" href="/run">先看游戏 → /run</a>
+  <p class="note" style="margin-top:20px">TapeFly · 独立项目 · MIT 开源 · X Layer</p>
+</div></section>
+
+</body>
+</html>

@@ -29,7 +29,7 @@ The editor sits on top of a real compiler. Your wiring becomes TapeOut-compatibl
 
 ### 06 — X Layer proof
 
-The official fifty-gate brain is live on X Layer as Circuit number two. Its three hundred fifty bytes are stored on chain through an external TapeOut test processor. Anyone can call the free read-only eval function and compare every answer. You do not need to trust our dashboard; you can verify the circuit yourself.
+The official fifty-gate brain is live on X Layer through TapeFly's public processor. Its three hundred fifty bytes are stored on chain. Anyone can call the free read-only eval function and compare every answer. You do not need to trust our dashboard; you can verify the circuit yourself.
 
 ### 07 — Agents
 
@@ -58,7 +58,7 @@ TapeFly. Build a brain. Prove it on-chain.
 | 1:05–1:24 | Failure time rewind and signal timeline | Diagnose the exact tick |
 | 1:24–1:42 | Change one wire and rerun | One wire changes behavior |
 | 1:42–2:02 | Chip view and netlist | The design is a NAND circuit |
-| 2:02–2:24 | Circuit #2 and 4,096/4,096 proof | Verify on X Layer |
+| 2:02–2:24 | Official X Layer circuit and 4,096/4,096 proof | Verify on X Layer |
 | 2:24–2:42 | Agent API and submission flow | Humans and Agents share rules |
 | 2:42–2:52 | Season pass and sponsorship | Who pays and why |
 | 2:52–3:00 | Website, itch, end card | Build a brain. Prove it on-chain. |
@@ -69,5 +69,5 @@ TapeFly. Build a brain. Prove it on-chain.
 - Do not say Workshop is already taped out on X Layer.
 - Do not show Steam as released.
 - Do not show physical hardware as currently purchasable.
-- State “external TapeOut test processor” when discussing Circuit #2.
+- State “TapeFly public processor” when discussing the official circuit.
 - Keep the final duration at or below 3:00.

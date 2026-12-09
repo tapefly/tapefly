@@ -24,7 +24,7 @@ TapeFly 想解决这个问题。
 
 这不是概念图。
 
-官方大脑已经在 X Layer 上流片为 Circuit #2：
+官方大脑已经在 X Layer 的 TapeFly 公共处理器上完成流片：
 · 链上网表与公开源码一致
 · 4,096 / 4,096 个答案逐一验证
 · 每一天都能重放
@@ -87,7 +87,7 @@ Because the input space is exactly 4,096 cases, anyone can verify every possible
 
 This is not a concept video.
 
-The official brain is live on X Layer as Circuit #2:
+The official brain is live on X Layer on TapeFly's public processor:
 • the on-chain netlist matches the public source
 • all 4,096 answers were verified
 • every day can be replayed
@@ -129,7 +129,7 @@ One number matters most:
 
 4,096 / 4,096.
 
-Not sampled. Not a benchmark subset. Every possible input to official X Layer Circuit #2 returns the same answer on chain as it does in the public source.
+Not sampled. Not a benchmark subset. Every possible input to the official X Layer circuit returns the same answer on chain as it does in the public source.
 
 That is the product.
 ```

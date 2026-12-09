@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#06191e">
+    <meta name="description" content="搭一只机器果蝇，接好它的本能电路，看它自己闯过 21 关。">
+    <title>TapeFly 工坊</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./game.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      /* Toy build: default to Simplified Chinese; the in-game toggle still works. */
+      try { if (!localStorage.getItem("tapefly.lang")) localStorage.setItem("tapefly.lang", "zh"); } catch (e) {}
+    </script>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>果蝇 1 号 · 不是你的芯片，就不是你的果蝇</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="world" id="world" aria-label="果蝇的视野：点任何地方，放一个逼近的黑影">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header class="bar">
+    <a class="brand" href="/">TapeFly <i>果蝇 1 号</i></a>
+    <span class="beat" id="beat" title="X Layer 最新区块"><b class="dot"></b><span id="blockNo">X Layer</span></span>
+  </header>
+  <div class="title">
+    <h1><span>不是你的芯片，</span><span>就不是你的果蝇。</span></h1>
+    <p class="sub">Vitalik 说：芯片要开源到最底层，才能确认它没被动手脚。<br>我们导入 FlyWire 783 真实连接组，编译出 370 门逻辑；删除 33 个未被输出依赖的门后，以 <b id="nandCount">337</b> 个 NAND 门流片上链。<br>点屏幕任何地方，让一个黑影朝它压下来。</p>
+  </div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+  <div class="dock">
+    <button id="btnLoom">放一个黑影</button>
+    <button id="btnSweep" class="quiet">让一个小黑点路过</button>
+    <a class="rig-link" href="rig.html">进入开放实验台</a>
+    <span class="meter" id="meter"><span id="mStep">第 0 步</span><span id="mActive">0 个视觉神经元在放电</span></span>
+  </div>
+  <p class="synthetic" id="synth">FlyWire 783 · 337 门 · X Layer Circuit #1 · <a href="https://www.oklink.com/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017" target="_blank" rel="noreferrer">流片交易</a> · <a href="/research-app/real-data/REPORT.md">构建报告</a></p>
+</section>
+
+<!-- 2. The claim: what Vitalik says, and the three things we did with it -->
+<section class="claim" id="claim" aria-label="Vitalik 说了什么，我们做了什么">
+  <blockquote>“not your silicon, not your keys.”<cite>Vitalik Buterin，《A shallow dive into open-source chip design》</cite></blockquote>
+  <p class="lead">他的意思是：硬件要默认开源、能检查、能验证，而且要一直开放到 GDS 芯片版图，只开放 Verilog 不够。否则芯片在出厂前被换成外观一样、内部动过手脚的版本，你根本查不出来。</p>
+  <ol class="route">
+    <li><a href="#layers"><span class="no">1</span><b>走一遍</b><i>从 FlyWire 真实连接组、神经元模型、NAND 网表一直走到版图流程</i></a></li>
+    <li><a href="#bench"><span class="no">2</span><b>你来抓</b><i>三颗芯片指纹一样，两颗被调包，亲手把它们找出来</i></a></li>
+    <li><a href="#chain"><span class="no">3</span><b>已上链</b><i>337 门电路已在 X Layer 流片为 Circuit #1，可免费复算</i></a></li>
+  </ol>
+</section>
+
+<!-- 3. Step 1: walk the whole stack -->
+<section class="layers" id="layers" aria-label="第一步：从突触到硅片">
+  <p class="step">1 / 3 走一遍</p>
+  <h2>从突触，<br>到硅片。</h2>
+  <p class="lead">FlyWire 783 的连接、细胞类型和坐标数据已经导入。我们取出巨型纤维逃逸回路，编译成真实的 370 门 NAND 网表，并逐层保留可复算记录。</p>
+  <div class="trace">
+    <div class="pick">
+      <p class="pick-h">挑一个神经元，看它穿过每一层。</p>
+      <div class="chips" id="chips" role="listbox" aria-label="选择一个神经元"></div>
+    </div>
+
+    <div class="tl">
+      <div class="tl-row"><div class="tl-k"><span class="n">突触</span><span class="st ok">公开</span></div>
+        <div class="tl-v"><p class="cap" id="capSyn"></p><canvas id="synCanvas" aria-label="突触连接图"></canvas></div></div>
+      <div class="tl-row"><div class="tl-k"><span class="n">模型</span><span class="st ok">公开</span></div>
+        <div class="tl-v"><p class="cap">model.json · 每个巨型纤维的放电条件</p><div class="eq" id="eq"></div></div></div>
+      <div class="tl-row"><div class="tl-k"><span class="n">网表</span><span class="st ok">公开</span></div>
+        <div class="tl-v"><p class="cap" id="capNet"></p><pre id="netPre"></pre><p class="fine">完整网表 <span id="netGates">370</span> 行，一个神经元一个模块；Yosys 证明它等于上面的加权求和。96,000 组输入向量与参考模型逐条一致。</p></div></div>
+      <div class="tl-row"><div class="tl-k"><span class="n">门</span><span class="st ok">公开</span></div>
+        <div class="tl-v"><p class="cap" id="capGate"></p><canvas id="coneCanvas" aria-label="受这个神经元影响的门"></canvas></div></div>
+      <div class="tl-row"><div class="tl-k"><span class="n">GDS 版图</span><span class="st wait">提交后生成</span></div>
+        <div class="tl-v"><p class="cap">同一份网表交给 Tiny Tapeout 的开源流程（Yosys 综合，OpenROAD 布局布线，SKY130 工艺），生成芯片版图。</p>
+          <figure class="gds"><img src="gds.png" alt="果蝇 1 号的 GDS 版图" onerror="this.closest('figure').classList.add('empty')"><figcaption>流程跑完后，版图放在这里。造出来的芯片可以用显微镜对照它检查。</figcaption></figure></div></div>
+      <div class="tl-row"><div class="tl-k"><span class="n">链上</span><span class="st ok">已刻</span></div>
+        <div class="tl-v"><p class="cap" id="chainLine">已在 X Layer 流片为 Circuit #1：处理器 0xDFd3…A322。2,048 个抽样答案和链上保存的字节均已核对一致。</p></div></div>
+    </div>
+  </div>
+
+  <div class="inspect">
+    <h3>为检查而设计</h3>
+    <ul>
+      <li><b>每块都能单独测。</b>一个神经元一个模块，各有自己的测试向量。</li>
+      <li><b>只有一种零件。</b>全部是两输入 NAND，加上存放放电状态的几个触发器，没有隐藏的存储。</li>
+      <li><b>每层能对上下一层。</b>FlyWire 连接、神经元模型、Verilog 和网表已经用同一组测试向量核对；链上 Circuit #1 也已完成 2,048 个抽样答案和存储字节的核对。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4. Step 2: catch the swapped chip -->
+<section class="bench" id="bench" aria-label="第二步：芯片实验台">
+  <div class="bench-head">
+    <p class="kicker">2 / 3 你来抓</p>
+    <h2>三颗果蝇芯片，<br>哪颗被调包了？</h2>
+    <p>这是为实体芯片准备的可检查流程。三颗示例芯片都自称装着同一份 370 门网表，指纹也完全一样，正是 Vitalik 说的那种外观一样、内部动过手脚的芯片。用三种方法查一查。</p>
+    <p class="demo-note">这是演示：芯片在浏览器里由真实编译网表模拟，「显微镜」对照的是门级排布，不是真实照片或 GDS 版图。</p>
+  </div>
+
+  <div class="samples" id="samples" role="radiogroup" aria-label="选择芯片样品"></div>
+
+  <div class="bench-grid">
+    <div class="die-wrap">
+      <div class="bh"><b>显微镜下的芯片</b><span id="dieNote">按网表排布的门（示意，不是 GDS 版图）</span></div>
+      <canvas id="die" aria-label="芯片显微视图"></canvas>
+    </div>
+    <div class="fly-wrap">
+      <div class="bh"><b>装在芯片上的果蝇</b><span id="flyNote">高速摄像</span></div>
+      <canvas id="benchCam" aria-label="果蝇"></canvas>
+    </div>
+    <div class="la-wrap">
+      <div class="bh"><b>逻辑分析仪</b><span>芯片引脚：LOAD 移入场景，STEP 走一步，uo_out 是巨型纤维</span></div>
+      <canvas id="la" aria-label="引脚波形"></canvas>
+    </div>
+  </div>
+
+  <div class="checks">
+    <button class="check" data-c="vec"><span class="no">1</span><span><b>跑公开测试向量</b><i>把同一组场景喂给芯片，和公开网表的答案逐条对</i></span></button>
+    <button class="check" data-c="scope"><span class="no">2</span><span><b>显微镜对照网表</b><i>数门、对位置：多一个门、少一个门都看得见</i></span></button>
+    <button class="check" data-c="fly"><span class="no">3</span><span><b>给果蝇做行为实验</b><i>左边逼近、右边逼近、小黑点路过，各 10 次</i></span></button>
+  </div>
+  <p class="checkout" id="checkout" aria-live="polite">选一颗芯片，再选一种查法。</p>
+
+  <div class="board-wrap">
+    <table class="board" id="board"><thead><tr><th>芯片</th><th>测试向量</th><th>显微对照</th><th>行为实验</th><th>结论</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<!-- 5. Step 3: the copy on chain -->
+<section class="layers chain" id="chain" aria-label="第三步：链上那一份">
+  <p class="step">3 / 3 已上链</p>
+  <h2>同一份电路，<br>已经刻上 X Layer。</h2>
+  <p class="lead">337 门科研电路已在 TapeFly Research 处理器上流片为 Circuit #1。2,048 个抽样输入与链上电路一致，链上保存的 2,359 字节也与公开网表一致。</p>
+  <div class="twin">
+    <div><h3>在链上，<br>它没有时间。</h3><p>链上电路像 ZK 电路一样是一个纯函数：同样的输入，永远同样的输出，谁都能复算。</p></div>
+    <div><h3>在硅片里，<br>它有时间。</h3><p>真实芯片有时钟、有延迟，会出错，也可能被调包。所以它必须能被打开检查，一直查到版图。</p></div>
+  </div>
+  <p class="limit">它保护的是电路本身。链上节点仍然跑在闭源硬件上，那一层要靠 Vitalik 说的开源芯片来解决。</p>
+
+  <div class="close">
+    <p>Vitalik 讲的验证流程，<br>我们用 FlyWire 真实数据和 X Layer Circuit #1 做成了人人能上手的实验。</p>
+    <div class="close-links"><a class="rig-link" href="rig.html">进入开放实验台</a><a class="again" href="#world">再放一个黑影</a></div>
+  </div>
+</section>
+
+<footer>数据：FlyWire Codex snapshot 783；FlyWire Consortium，Dorkenwald et al., <i>Nature</i> 634, 124–138 (2024)，CC BY 4.0 · X Layer 处理器 0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322 · <a href="/research-app/real-data/model.json">模型</a> · <a href="/research-app/real-data/flyone_step.v">Verilog 网表</a> · <a href="/research-app/real-data/tapeout.json">TapeOut 字节</a> · <a href="/research-app/real-data/manifest.json">数据清单与哈希</a> · TapeFly 是独立项目，不是 TapeOut 团队出品</footer>
+
+<script src="../compiler/flyone.js"></script>
+<script src="data.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>

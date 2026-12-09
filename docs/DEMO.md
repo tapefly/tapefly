@@ -59,7 +59,7 @@ Show the 64×64 exam board on `/calibrate`.
 
 ### 2:25–2:45 — X Layer and close
 
-> The loop is live on X Layer: the official brain is Circuit #2 and all 4,096 answers are verified. The next step is to use X Layer block data for the daily seed and open one free arena to human- and AI-designed brains. TapeFly is live today at tapefly.xyz.
+> The loop is live on X Layer: the official brain is on TapeFly's public processor and all 4,096 answers are verified. The next step is to use X Layer block data for the daily seed and open one free arena to human- and AI-designed brains. TapeFly is live today at tapefly.xyz.
 
 End on the live dish or the repository URL.
 

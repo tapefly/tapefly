@@ -14,8 +14,10 @@ import { BRAIN } from "@/sim/netlist";
 import { netlistBytes } from "@/sim/tapeout";
 import { brainFromProgram } from "@/sim/challenge";
 import { decodeProgram } from "@/sim/program";
+import type { Netlist } from "@/sim/netlist";
+import { EXPEDITION_KEY, artifactNetlist, parseExpeditionArtifact, type ExpeditionArtifact } from "@/sim/expedition/artifact";
 import { useLang } from "../i18n/client";
-import { BEM, BEM_ABI, CHAIN, CHAIN_RPC, txUrl, PROCESSOR_ABI, TRANSISTORS_ABI, NAND_ID, OFFICIAL_PROCESSORS, TEST_PROCESSORS, nandNeeded, readProcessor, verifyCircuit, type ProcessorInfo } from "@/sim/onchain";
+import { BEM, BEM_ABI, CHAIN, CHAIN_RPC, txUrl, PROCESSOR_ABI, TRANSISTORS_ABI, NAND_ID, OFFICIAL_PROCESSORS, nandNeeded, readProcessor, verifyCircuit, type ProcessorInfo } from "@/sim/onchain";
 
 type Eth = { request: (a: { method: string; params?: unknown[] }) => Promise<unknown> };
 const eth = (): Eth | null => (typeof window !== "undefined" && (window as unknown as { ethereum?: Eth }).ethereum) || null;
@@ -26,8 +28,10 @@ interface Done { processor: string; id: string; tx: string; check: string; ok: b
 
 export default function TapeoutPanel({ tapeflyProcessor }: { tapeflyProcessor: string | null }) {
   const pub = useMemo(() => createPublicClient({ chain: CHAIN, transport: http(CHAIN_RPC), batch: { multicall: true } }) as PublicClient, []);
-  const [which, setWhich] = useState<"mine" | "official">("mine");
+  const [which, setWhich] = useState<"mine" | "official" | "expedition" | "flyone">("mine");
+  const [flyone, setFlyone] = useState<Netlist | null>(null);
   const [mineCode, setMineCode] = useState<string | null>(null);
+  const [expeditionRaw, setExpeditionRaw] = useState<string | null>(null);
   const [account, setAccount] = useState<`0x${string}` | null>(null);
   const [proc, setProc] = useState(tapeflyProcessor ?? "");
   const [info, setInfo] = useState<ProcessorInfo | null>(null);
@@ -37,12 +41,35 @@ export default function TapeoutPanel({ tapeflyProcessor }: { tapeflyProcessor: s
   const [agree, setAgree] = useState(false);
   const { t } = useLang();
 
-  useEffect(() => { try { setMineCode(localStorage.getItem("tapefly.build")); } catch {} }, []);
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const wantedProcessor = params.get("processor") ?? (params.get("brain") === "flyone" ? localStorage.getItem("tapefly.research.processor") : null);
+    if (wantedProcessor && isAddress(wantedProcessor)) setProc(wantedProcessor);
+    try {
+      setMineCode(localStorage.getItem("tapefly.build"));
+      const raw = localStorage.getItem(EXPEDITION_KEY);
+      setExpeditionRaw(raw);
+      // With no forage/brawl brain saved, an expedition artifact is the player's own brain.
+      if (!localStorage.getItem("tapefly.build") && parseExpeditionArtifact(raw)) setWhich("expedition");
+    } catch {}
+    fetch("/research-app/real-data/tapeout.json", { cache: "no-store" })
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (!data) return;
+        setFlyone({ version: "FLYONE-REMOTE/1", nIn: data.nIn, nOut: data.nOut, gates: data.gates });
+        if (params.get("brain") === "flyone") setWhich("flyone");
+      })
+      .catch(() => {});
+  }, []);
 
-  const netlist = useMemo(() => {
+  const expedition = useMemo(() => parseExpeditionArtifact(expeditionRaw), [expeditionRaw]);
+
+  const netlist = useMemo<Netlist>(() => {
+    if (which === "flyone" && flyone) return flyone;
+    if (which === "expedition" && expedition) return artifactNetlist(expedition);
     if (which === "mine" && mineCode) { try { return brainFromProgram(decodeProgram(mineCode)).netlist; } catch {} }
     return BRAIN;
-  }, [which, mineCode]);
+  }, [which, mineCode, expedition]);
   const need = BigInt(nandNeeded(netlist));
   const bytes = netlistBytes(netlist);
 
@@ -142,13 +169,20 @@ export default function TapeoutPanel({ tapeflyProcessor }: { tapeflyProcessor: s
           <h3>{t("1 · 选大脑", "1 · Which brain")}</h3>
           <div className="seg" role="tablist">
             <button role="tab" aria-selected={which === "mine"} className={which === "mine" ? "on" : ""} onClick={() => setWhich("mine")} disabled={!mineCode}>{t("我的果蝇", "My fly")}</button>
+            <button role="tab" aria-selected={which === "expedition"} className={which === "expedition" ? "on" : ""} onClick={() => setWhich("expedition")} disabled={!expedition}>{t("本次远征大脑", "This expedition's brain")}</button>
+            <button role="tab" aria-selected={which === "flyone"} className={which === "flyone" ? "on" : ""} onClick={() => setWhich("flyone")} disabled={!flyone}>{t("FlyWire 783 科研大脑", "FlyWire 783 research brain")}</button>
             <button role="tab" aria-selected={which === "official"} className={which === "official" ? "on" : ""} onClick={() => setWhich("official")}>{t("官方大脑", "The official brain")}</button>
           </div>
+          {which === "flyone" && <p className="dim">{t("这来自 FlyWire 783 的真实连接数据：完整编译是 370 门，删除 33 个不参与输出的门并把输出重排到最后后，流片使用 337 个 NAND。", "This comes from real FlyWire 783 connections: the full compile has 370 gates. After removing 33 gates outside the output cones and reordering the outputs last, the tape-out uses 337 NAND.")}</p>}
+          {!expedition && <p className="dim">{t("在 3D 培养皿远征里通关后，弹窗会把那颗已全量验证的大脑存入浏览器，这里就能选中它流片。", "Clear the 3D Petri Expedition and the results modal saves that fully-verified brain in your browser; select it here to tape it out.")}</p>}
           {!mineCode && <p className="dim">{t("想流片你自己的，先去觅食实验拨好果蝇的本能，或者在大乱斗里打完一局。", "Set your fly’s instincts in the forage experiment, or finish a Brain Brawl run, first to tape out your own.")}</p>}
           <dl className="tp-facts">
             <div><dt>{t("NAND 门", "NAND gates")}</dt><dd>{netlist.gates.length}</dd></div>
             <div><dt>{t("需持有 NAND", "NAND to hold")}</dt><dd>{need.toString()}</dd></div>
             <div><dt>{t("字节", "Bytes")}</dt><dd>{(bytes.length - 2) / 2}</dd></div>
+            {which === "expedition" && expedition && (
+              <div><dt>{t("远征验证", "Expedition check")}</dt><dd>{expedition.checkedStates.toLocaleString()} / {expedition.checkedTotal.toLocaleString()}</dd></div>
+            )}
           </dl>
           <p className="dim">{t(`流片时每个门烧掉 1 个 NAND，所以要准备 ${need} 个 NAND；NAND 用 BEM 购买，流片费另付 OKB 和 gas。选好处理器后，下方会列出准确金额。`, `A tape-out burns one NAND per gate, so you hold ${need} NAND. NAND is bought with BEM; the tape-out fee is separate OKB plus gas. The exact amounts appear below after you choose a processor.`)}</p>
         </div>
@@ -159,9 +193,8 @@ export default function TapeoutPanel({ tapeflyProcessor }: { tapeflyProcessor: s
           <div className="row tp-presets">
             {tapeflyProcessor && <button className={`btn small ${proc === tapeflyProcessor ? "primary" : ""}`} onClick={() => setProc(tapeflyProcessor)}>{t("默认处理器", "Default processor")}</button>}
             {OFFICIAL_PROCESSORS.map((p) => <button key={p.address} className={`btn small ${proc === p.address ? "primary" : ""}`} onClick={() => setProc(p.address)}>{p.name}</button>)}
-            {TEST_PROCESSORS.map((p) => <button key={p.address} className={`btn small ${proc === p.address ? "primary" : ""}`} onClick={() => setProc(p.address)}>{p.name}</button>)}
           </div>
-          <p className="dim">{t("Sillu 是第三方在同一个 X Layer 工厂里创建的测试处理器，不是 TapeFly 资产；它用于在替换处理器建好前走完整流程。", "Sillu is a third-party processor created through the same X Layer factory. It is not a TapeFly asset and is offered only to test the complete flow before a replacement processor is created.")}</p>
+          <p className="dim">{t("默认处理器由 TapeFly 在 X Layer 工厂创建。NAND 价格会从链上读取，并在签名前显示完整费用。", "The default processor was created by TapeFly through the X Layer factory. Its NAND price is read from chain and the full cost is shown before signing.")}</p>
           <input className="name-field tp-addr" aria-label={t("处理器地址", "Processor address")} placeholder={t("处理器地址 0x…", "Processor address 0x…")} value={proc} onChange={(e) => setProc(e.target.value.trim())} />
           {info && (
             <dl className="tp-facts">

@@ -56,7 +56,14 @@ function lay(n: Netlist): Lay {
   return { W, H, pos, depth, maxD, outs };
 }
 
-export default function Circuit({ netlist, word, className, compact }: { netlist: Netlist; word: number; className?: string; compact?: boolean }) {
+export interface CircuitLabels {
+  /** per-input labels, in input-bit order; falls back to the 12-sense backbone labels */
+  inputs?: [string, string][];
+  /** per-output labels, in output-bit order; falls back to the fly behaviour labels */
+  outputs?: [string, string][];
+}
+
+export default function Circuit({ netlist, word, className, compact, labels }: { netlist: Netlist; word: number; className?: string; compact?: boolean; labels?: CircuitLabels }) {
   const L = useMemo(() => lay(netlist), [netlist]);
   const base = 2 + netlist.nIn;
   const sig = useMemo(() => evalTrace(netlist, word), [netlist, word]);
@@ -95,9 +102,13 @@ export default function Circuit({ netlist, word, className, compact }: { netlist
   return (
     <div className={`circuit ${compact ? "compact" : ""} ${className ?? ""}`}>
       <svg viewBox={`0 0 ${L.W} ${L.H}`} role="img" aria-label={t(`由 ${netlist.gates.length} 个 NAND 门组成的电路`, `A circuit of ${netlist.gates.length} NAND gates`)}>
-        {GROUPS.map(([name, zh, i]) => (
-          <text key={name} x={8} y={(L.pos[2 + i].y + L.pos[3 + i].y) / 2 + 4} className="c-label">{t(zh, name)}</text>
-        ))}
+        {labels?.inputs
+          ? labels.inputs.map(([en, zh], i) => (
+              <text key={i} x={8} y={L.pos[2 + i].y + 4} className="c-label">{t(zh, en)}</text>
+            ))
+          : GROUPS.map(([name, zh, i]) => (
+              <text key={name} x={8} y={(L.pos[2 + i].y + L.pos[3 + i].y) / 2 + 4} className="c-label">{t(zh, name)}</text>
+            ))}
         {/* wires first */}
         <g fill="none">
           {netlist.gates.map(([a, b], i) => {
@@ -138,9 +149,10 @@ export default function Circuit({ netlist, word, className, compact }: { netlist
             </g>
           );
         })}
-        {L.outs.map((s, k) => (
-          <text key={`ol${k}`} x={L.W - 98} y={L.pos[s].y + 4} className={`c-label ${val(s) ? "on" : ""}`}>{t(OUTS[k][1], OUTS[k][0])}</text>
-        ))}
+        {L.outs.map((s, k) => {
+          const [en, zh] = labels?.outputs?.[k] ?? OUTS[k] ?? [`out ${k}`, `输出 ${k}`];
+          return <text key={`ol${k}`} x={L.W - 98} y={L.pos[s].y + 4} className={`c-label ${val(s) ? "on" : ""}`}>{t(zh, en)}</text>;
+        })}
       </svg>
       <p className="c-read" aria-live="polite">
         {hv ? (

@@ -60,11 +60,11 @@ Read-back from the deployed processor:
 The operator wallet held approximately `0.00598672` BEM after creation.
 
 After acquiring BEM, the official 50-gate brain was taped out on X Layer
-through the lowest-cost external test processor:
+through the TapeFly public processor:
 
-- processor: `0x99081e1D0CE916Cd5b2c53e769DFC3B000BFE9A4`
+- processor: `0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`
 - circuit: `#2`
-- transaction: `0xa7ad0fd9b85e3290fbfe7d78dfba5c0ccc177d1723b3a9f6f18a1a87c937d5cd`
+- transaction: `0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a`
 - stored bytes: match
 - exhaustive eval: `4,096 / 4,096` answers match
 
@@ -91,11 +91,12 @@ purchase cost, sends `mint` with zero native value, and asks for an approval to
 the transistor contract before spending BEM. It blocks the purchase instead of
 letting the wallet fail with `ERC20InsufficientAllowance`.
 
-A replacement TapeFly processor should be created with the price interpreted
-as BEM. For example, `0.001 BEM` per NAND requires a raw `mintPrice` of
-`100,000`. The operator needs at least `0.1 BEM` for the factory fee and should
-account for the transistor contract's `0.01 BEM` protocol fee per mint
-transaction.
+TapeFly's public processor was created with the price interpreted
+as BEM. For the selected public price, `0.01 BEM` per NAND requires a raw
+`mintPrice` of `1,000,000`. The operator needs at least `0.1 BEM` for the
+factory fee and should account for the transistor contract's `0.01 BEM`
+protocol fee per mint transaction. A 50-gate official brain therefore costs
+about `0.5 BEM`; with the `0.1 BEM` factory fee, total spend is about `0.6 BEM`.
 
 ## Fork verification before creation
 
@@ -140,6 +141,21 @@ Read-back from the fork before the real transaction:
 The factory accepted this raw value, but the transistor contract interprets the
 same integer as BEM units. The resulting `10,000 BEM` per NAND makes the first
 TapeFly processor unusable for normal players.
+
+## Replacement processor deployed 2026-11-19
+
+- transaction: `0x60e08b35269bba4c7f93d13fa95c52961d18e30ba51b546b464fc30c5e0b5241`
+- block: `76313936` (`0x48c799e`)
+- processor: `0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`
+- transistors: `0x23772dab67EE8293698E32AEeB685D49C9f1AE51`
+- NAND price: raw `1,000,000` BEM units, i.e. `0.01 BEM` per NAND
+- supply cap: `1,000,000`
+- tape-out fee: `0.0013 OKB`
+- protocol fee: `0.01 BEM` per mint transaction
+
+The replacement is now the default processor in `config/tapeout.json` and the
+X Layer tape-out panel. The official 50-gate brain still needs about `0.51 BEM`
+in total to mint NAND and tape out on it.
 
 ## Executed transaction sequence
 

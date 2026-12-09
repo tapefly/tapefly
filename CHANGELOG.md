@@ -2,6 +2,39 @@
 
 Notable public changes to TapeFly are recorded here.
 
+## [0.6.0] - 2026-11-20
+
+### Added
+
+- Unified `TapeFlyPassport721` contract with a 6,666-token cap and transferable ownership.
+- One ERC-721 Passport per wallet across Workshop and Brain Brawl.
+- Owner-only `airdropBatch(address[])` migration for legacy ERC-1155 recipients.
+- Legacy-holder snapshot and batched airdrop tooling.
+
+### Changed
+
+- `/claims`, `/claims/my`, metadata, artwork, docs and public copy now describe the unified transferable ERC-721 collection.
+- `/claims/my` reads current ERC-721 ownership, including received transfers.
+- Future official TapeFly token airdrops will include Genesis Passport holders; snapshot and allocation rules remain separate announcements.
+- The first 6,666-token Genesis collection reached its cap on 2026-11-20 at 15:54 CST. Attempt and voucher signing endpoints now return `410`, and the UI shows the first collection as minted out.
+
+## [0.5.0] - 2026-11-19
+
+### Added
+
+- Genesis Passport claims are live on X Layer at `0x5b817e6f5c6f5d68339254b35746e0af97b2508a`.
+- A wallet-bound, ten-minute attempt token now has to be earned before the server will sign a claim voucher.
+- Current-season enforcement for Workshop and Brain Brawl; sandbox designs, historical Brawl dates and future dates are rejected.
+- IP and wallet rate limits on attempt and voucher preparation.
+- `/claims/my` recovers non-transferable Passports from onchain events, including after reloads or on another device.
+- Claim gas balance and cost checks, plus local transaction recovery after a wallet or RPC interruption.
+- Onchain token metadata and artwork, plus ERC-5192 `locked` / `Locked` for wallet compatibility.
+
+### Changed
+
+- Brawl entitlement is one Passport per wallet per season, matching the contract and public copy.
+- Airdrop wording now states that the Passport is a participation record and promises no allocation, return or token amount.
+
 ## [0.4.0] - 2026-11-17
 
 ### Added

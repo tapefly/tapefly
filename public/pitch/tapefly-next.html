@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07110f">
+  <title>TapeFly Next · 从可玩到每天回来</title>
+  <style>
+    :root {
+      --ink: #07110f;
+      --ink-2: #0d1b18;
+      --panel: rgba(14, 31, 27, .86);
+      --panel-2: rgba(22, 44, 38, .72);
+      --mint: #66e8bd;
+      --mint-2: #b6ffe7;
+      --amber: #f2b45f;
+      --red: #ff776b;
+      --paper: #f2f2e8;
+      --muted: #9bb2aa;
+      --line: rgba(218, 255, 243, .14);
+      --max: 1180px;
+      --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--ink); color: var(--paper); }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 85% 10%, rgba(102, 232, 189, .14), transparent 32rem),
+        radial-gradient(circle at 10% 70%, rgba(242, 180, 95, .09), transparent 30rem),
+        var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { font: inherit; }
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .035;
+      z-index: 30;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+    }
+    .progress {
+      position: fixed;
+      z-index: 90;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--amber), var(--mint));
+      box-shadow: 0 0 18px rgba(102, 232, 189, .5);
+    }
+    .tools {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 80;
+      display: flex;
+      gap: 8px;
+    }
+    .tools button, .tools a {
+      border: 1px solid var(--line);
+      background: rgba(7, 17, 15, .78);
+      backdrop-filter: blur(14px);
+      color: var(--paper);
+      border-radius: 999px;
+      padding: 8px 13px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .rail {
+      position: fixed;
+      z-index: 70;
+      left: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: grid;
+      gap: 9px;
+    }
+    .rail a {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font: 10px/1 var(--mono);
+      background: rgba(7, 17, 15, .62);
+      transition: .2s ease;
+    }
+    .rail a:hover, .rail a.on {
+      color: var(--ink);
+      background: var(--mint);
+      border-color: var(--mint);
+      transform: scale(1.1);
+    }
+    .slide {
+      min-height: 100svh;
+      padding: 78px 8vw 66px 9vw;
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      overflow: hidden;
+    }
+    .inner { width: min(var(--max), 100%); margin: 0 auto; }
+    .kicker {
+      margin: 0 0 14px;
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      color: var(--mint);
+      font: 700 12px/1.4 var(--mono);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font: 11px/1.4 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--mint);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 970px;
+      font-size: clamp(46px, 7.3vw, 104px);
+      line-height: .95;
+      letter-spacing: -.055em;
+      margin-bottom: 26px;
+      text-wrap: balance;
+    }
+    h2 {
+      font-size: clamp(32px, 4.7vw, 68px);
+      line-height: 1.03;
+      letter-spacing: -.045em;
+      margin-bottom: 20px;
+      text-wrap: balance;
+    }
+    h3 {
+      font-size: 20px;
+      letter-spacing: -.015em;
+      margin-bottom: 8px;
+    }
+    .lead {
+      max-width: 760px;
+      color: #c6d3ce;
+      font-size: clamp(17px, 1.7vw, 22px);
+      line-height: 1.65;
+    }
+    .accent { color: var(--mint); }
+    .amber { color: var(--amber); }
+    .danger { color: var(--red); }
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--muted); }
+    .hero {
+      padding: 0;
+      background: #07110f;
+      align-items: stretch;
+    }
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(3, 10, 9, .93) 0%, rgba(3, 10, 9, .68) 48%, rgba(3, 10, 9, .18) 100%),
+        linear-gradient(0deg, var(--ink) 0%, transparent 32%),
+        url("../tapefly-demo-en-poster.jpg") center/cover no-repeat;
+      filter: saturate(.85);
+      transform: scale(1.02);
+    }
+    .hero-grid {
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(280px, .62fr);
+      gap: 7vw;
+      align-items: end;
+      padding-top: 100px;
+      padding-bottom: 62px;
+    }
+    .hero-copy { position: relative; z-index: 2; }
+    .hero-side {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      gap: 14px;
+      align-self: end;
+    }
+    .momo {
+      width: clamp(150px, 17vw, 250px);
+      margin-left: auto;
+      filter: drop-shadow(0 20px 34px rgba(0,0,0,.45));
+    }
+    .thesis {
+      border: 1px solid rgba(102, 232, 189, .3);
+      background: rgba(8, 25, 21, .82);
+      backdrop-filter: blur(18px);
+      padding: 22px;
+      border-radius: 18px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.24);
+    }
+    .thesis b {
+      display: block;
+      color: var(--mint-2);
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 32px;
+    }
+    .metric {
+      padding: 14px 15px;
+      border: 1px solid var(--line);
+      background: rgba(8, 22, 19, .68);
+      border-radius: 13px;
+    }
+    .metric strong {
+      display: block;
+      color: var(--paper);
+      font: 700 clamp(25px, 3vw, 42px)/1 var(--mono);
+      margin-bottom: 5px;
+    }
+    .metric span { color: var(--muted); font-size: 11px; }
+    .scroll-cue {
+      position: absolute;
+      bottom: 24px;
+      left: 9vw;
+      color: var(--muted);
+      font: 10px/1 var(--mono);
+      letter-spacing: .15em;
+      writing-mode: vertical-rl;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      position: relative;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(19, 43, 36, .78), rgba(9, 24, 20, .66));
+      overflow: hidden;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -100px;
+      top: -100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(102,232,189,.14), transparent 70%);
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .number {
+      font: 700 13px/1 var(--mono);
+      color: var(--amber);
+      margin-bottom: 30px;
+      display: block;
+    }
+    .big-quote {
+      font-size: clamp(27px, 4vw, 56px);
+      line-height: 1.12;
+      letter-spacing: -.04em;
+      max-width: 970px;
+      text-wrap: balance;
+    }
+    .scope-lock {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 24px 0 0;
+      padding: 12px;
+      border: 1px solid rgba(102, 232, 189, .28);
+      border-radius: 14px;
+      background: rgba(8, 26, 21, .72);
+    }
+    .scope-lock span, .scope-lock strong, .scope-lock em {
+      padding: 7px 11px;
+      border-radius: 8px;
+      font: 700 12px/1 var(--mono);
+      font-style: normal;
+    }
+    .scope-lock strong {
+      color: var(--ink);
+      background: var(--mint);
+    }
+    .scope-lock span {
+      color: var(--paper);
+      border: 1px solid var(--line);
+    }
+    .scope-lock em {
+      margin-left: auto;
+      color: var(--amber);
+    }
+    .quote-mark { color: var(--amber); font-family: Georgia, serif; }
+    .evidence-strip {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 28px;
+      align-items: center;
+      margin-top: 32px;
+    }
+    .evidence-image {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #081511;
+      box-shadow: 0 24px 70px rgba(0,0,0,.3);
+    }
+    .evidence-image img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+    .stat-stack { display: grid; gap: 12px; }
+    .stat-line {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 14px;
+      align-items: baseline;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+    .stat-line strong { font: 700 clamp(22px, 3vw, 37px)/1 var(--mono); color: var(--mint); }
+    .stat-line span { color: #c7d3ce; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font: 10px/1 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin: 3px 4px 3px 0;
+    }
+    .tag.hot { color: var(--ink); background: var(--amber); border-color: var(--amber); }
+    .tag.green { color: var(--ink); background: var(--mint); border-color: var(--mint); }
+    .hook-chain {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 34px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+    .hook {
+      min-width: 172px;
+      flex: 1;
+      border: 1px solid var(--line);
+      border-right: 0;
+      background: rgba(12,31,26,.75);
+      padding: 18px 16px;
+      position: relative;
+    }
+    .hook:first-child { border-radius: 16px 0 0 16px; }
+    .hook:last-child { border-right: 1px solid var(--line); border-radius: 0 16px 16px 0; }
+    .hook::after {
+      content: "→";
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: var(--mint);
+      font: 700 12px/1 var(--mono);
+    }
+    .hook:last-child::after { display: none; }
+    .hook b { display: block; font-size: 15px; margin-bottom: 7px; }
+    .hook small { color: var(--muted); line-height: 1.45; }
+    .split-visual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 28px;
+    }
+    .split-visual figure { margin: 0; position: relative; }
+    .split-visual img { width: 100%; border-radius: 16px; border: 1px solid var(--line); }
+    .split-visual figcaption {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(3, 10, 9, .8);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: var(--muted);
+      font: 10px/1 var(--mono);
+    }
+    .compare {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 28px;
+      font-size: 14px;
+    }
+    .compare th, .compare td {
+      padding: 14px 13px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+    .compare th { color: var(--muted); font: 10px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .1em; }
+    .compare td:first-child { color: var(--paper); font-weight: 650; width: 18%; }
+    .compare .them { color: #c8cdc9; }
+    .compare .us { color: var(--mint-2); }
+    .asset-map {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 20px;
+      margin-top: 30px;
+    }
+    .asset-list { display: grid; gap: 10px; }
+    .asset-row {
+      display: grid;
+      grid-template-columns: 128px 1fr 28px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(13, 32, 27, .65);
+    }
+    .asset-row b { color: var(--paper); }
+    .asset-row span { color: var(--muted); font-size: 13px; }
+    .asset-row i { color: var(--mint); font-style: normal; text-align: center; }
+    .loop {
+      display: grid;
+      place-items: center;
+      min-height: 390px;
+      position: relative;
+    }
+    .orbit {
+      width: min(380px, 92%);
+      aspect-ratio: 1;
+      border: 1px solid rgba(102,232,189,.3);
+      border-radius: 50%;
+      position: relative;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 60px rgba(102,232,189,.04);
+    }
+    .orbit::before, .orbit::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(242,180,95,.2);
+      inset: 12%;
+    }
+    .orbit::after { inset: 29%; border-color: rgba(102,232,189,.2); }
+    .orbit-center {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: var(--mint);
+      color: var(--ink);
+      font-weight: 800;
+      line-height: 1.2;
+      z-index: 2;
+      box-shadow: 0 0 60px rgba(102,232,189,.25);
+    }
+    .orbit-node {
+      position: absolute;
+      width: 92px;
+      min-height: 58px;
+      border: 1px solid var(--line);
+      background: #0d201b;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .n1 { top: 2%; left: 50%; transform: translateX(-50%); }
+    .n2 { top: 31%; right: -2%; }
+    .n3 { bottom: 8%; right: 7%; }
+    .n4 { bottom: 8%; left: 7%; }
+    .n5 { top: 31%; left: -2%; }
+    .principle {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-top: 30px;
+    }
+    .principle > div {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(12, 30, 25, .68);
+    }
+    .principle strong { display: block; color: var(--mint); margin-bottom: 7px; }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 34px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .phase {
+      padding: 24px 20px;
+      background: rgba(11, 28, 23, .74);
+      border-right: 1px solid var(--line);
+      min-height: 300px;
+    }
+    .phase:last-child { border-right: 0; }
+    .phase .when { color: var(--amber); font: 700 11px/1.3 var(--mono); text-transform: uppercase; }
+    .phase h3 { margin-top: 12px; }
+    .phase ul { margin: 16px 0 0; padding-left: 17px; color: #c1d0ca; font-size: 13px; }
+    .phase li + li { margin-top: 8px; }
+    .gates {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .gate {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 19px;
+      background: rgba(10, 27, 22, .7);
+    }
+    .gate strong { display: block; font: 700 27px/1 var(--mono); color: var(--mint); margin-bottom: 9px; }
+    .gate span { color: var(--muted); font-size: 12px; }
+    .decision-list { display: grid; gap: 12px; margin-top: 28px; }
+    .decision {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(12, 30, 25, .68);
+    }
+    .decision .no {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--mint);
+      color: var(--ink);
+      font: 700 11px/1 var(--mono);
+    }
+    .decision b { display: block; }
+    .decision small { color: var(--muted); }
+    .decision .status {
+      font: 10px/1 var(--mono);
+      color: var(--ink);
+      background: var(--amber);
+      padding: 7px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ending {
+      text-align: center;
+      min-height: 86svh;
+      background:
+        radial-gradient(circle at 50% 60%, rgba(102,232,189,.16), transparent 28rem),
+        #07110f;
+    }
+    .ending h2 { margin-inline: auto; max-width: 1050px; }
+    .ending .lead { margin-inline: auto; }
+    .wordmark {
+      color: var(--mint);
+      font: 700 clamp(20px, 3vw, 34px)/1 var(--mono);
+      letter-spacing: .16em;
+      margin-top: 44px;
+    }
+    .source-note {
+      font-size: 10px;
+      color: #728a82;
+      margin-top: 30px;
+      line-height: 1.55;
+    }
+    .source-note a { color: #a9c8be; border-bottom: 1px solid currentColor; }
+    @media (max-width: 900px) {
+      .rail { display: none; }
+      .slide { padding: 72px 24px 54px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .hero-side { max-width: 480px; }
+      .momo { width: 150px; margin: 0 auto; }
+      .metric-row, .grid-3, .gates, .timeline, .principle { grid-template-columns: 1fr 1fr; }
+      .evidence-strip, .asset-map, .grid-2 { grid-template-columns: 1fr; }
+      .phase { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+      .phase:nth-child(odd) { border-right: 1px solid var(--line); }
+      .scroll-cue { display: none; }
+    }
+    @media (max-width: 600px) {
+      .tools { display: none; }
+      .slide { padding: 58px 18px 42px; }
+      .hero-grid { padding-top: 80px; }
+      h1 { font-size: clamp(43px, 15vw, 72px); }
+      .metric-row, .grid-3, .gates, .timeline, .principle { grid-template-columns: 1fr; }
+      .split-visual { grid-template-columns: 1fr; }
+      .compare { font-size: 12px; }
+      .compare th, .compare td { padding: 11px 8px; }
+      .asset-row { grid-template-columns: 96px 1fr; }
+      .asset-row i { display: none; }
+      .asset-row span:last-child { grid-column: 2; }
+      .phase:nth-child(odd) { border-right: 0; }
+      .decision { grid-template-columns: 36px 1fr; }
+      .decision .status { grid-column: 2; justify-self: start; }
+    }
+    @media print {
+      body { background: #07110f !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .rail, .tools, .progress, .scroll-cue { display: none !important; }
+      .slide { min-height: 0; page-break-after: always; padding: 38px 42px; }
+      .hero { min-height: 100vh; }
+      .ending { min-height: 80vh; }
+      .card, .hook, .gate, .decision, .phase { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="progress" id="progress"></div>
+  <div class="tools">
+    <button type="button" onclick="window.print()">打印 / 存 PDF</button>
+    <a href="#contact">下一步</a>
+  </div>
+  <nav class="rail" aria-label="章节导航"></nav>
+
+  <section class="slide hero" data-title="封面">
+    <div class="hero-media" aria-hidden="true"></div>
+    <div class="inner hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">TapeFly Next · Product &amp; Growth Thesis</p>
+        <h1>从“能玩”<br>到“每天<span class="accent">回来玩</span>”</h1>
+        <p class="lead">
+          EmberWorld 真正做对的，不是发了一张涨 15 倍的 Pass，而是让每项资产都有下一步用途：
+          Pass 解锁电路自动战斗，金币升级宝石，副本产出铜币与装备，市场连接 FAB，PvP 再消耗战力。
+        </p>
+        <div class="metric-row">
+          <div class="metric"><strong>50</strong><span>NAND 门官方唯一大脑</span></div>
+          <div class="metric"><strong>4,096</strong><span>每种输入全量复算</span></div>
+          <div class="metric"><strong>2</strong><span>Workshop / Brawl 双入口</span></div>
+          <div class="metric"><strong>1</strong><span>统一可验证大脑资产</span></div>
+        </div>
+      </div>
+      <aside class="hero-side">
+        <img class="momo" src="../promo-v2/characters/tapefly-momo-v1.png" alt="TapeFly 机器果蝇">
+        <div class="thesis">
+          <b>核心判断</b>
+          <p>不要照抄 EmberWorld 的代币化外壳。TapeFly 要抢占的是：</p>
+          <p class="mono accent">玩家拥有并验证大脑，<br>再让它在游戏、PvP、矿机和硬件中连续被使用。</p>
+        </div>
+      </aside>
+    </div>
+    <span class="scroll-cue">SCROLL TO CONTINUE</span>
+  </section>
+
+  <section class="slide" data-title="钩子">
+    <div class="inner">
+      <p class="kicker">01 · What EmberWorld Actually Solved</p>
+      <h2>他们不是“功能多”。<br>是<span class="accent">一步套一步</span>。</h2>
+      <p class="lead">用户不是买完 Pass 就走。每个动作都会制造下一个动作的理由。</p>
+      <div class="hook-chain" aria-label="EmberWorld 钩子链">
+        <div class="hook"><b>进入游戏</b><small>0 Pass 也能登录，先放 2 个英雄降低第一道门槛</small></div>
+        <div class="hook"><b>发现不够</b><small>4 人队、自动战斗和后续章节都要更多 Pass</small></div>
+        <div class="hook"><b>买 5 张</b><small>完整电路自动战斗，每日 1.2 金币进入账户</small></div>
+        <div class="hook"><b>战力养成</b><small>金币升宝石，副本掉装备、材料、图纸</small></div>
+        <div class="hook"><b>市场流动</b><small>铜币买金币/装备，金币接 FAB，FAB 可回链上</small></div>
+        <div class="hook"><b>再来一局</b><small>PvP、排位、自动排位和更高章节继续消耗战力</small></div>
+      </div>
+      <div class="grid-3" style="margin-top:28px">
+        <div class="card"><span class="number">HOOK 01</span><h3>免费入口</h3><p>先让用户玩到“我能看懂”，不是先卖资产。</p></div>
+        <div class="card"><span class="number">HOOK 02</span><h3>功能缺口</h3><p>用户亲手感受到自动战斗、章节、编队差一层。</p></div>
+        <div class="card"><span class="number">HOOK 03</span><h3>资产复用</h3><p>每个资产都能进入下一套系统，不会领完即闲置。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="证据">
+    <div class="inner">
+      <p class="kicker">02 · Evidence, Not Folklore</p>
+      <h2>数据说明它有效，<br>但<span class="amber">不等于大众成功</span>。</h2>
+      <div class="evidence-strip">
+        <div class="evidence-image">
+          <img src="../promo-v2/gameplay-v4/build.png" alt="TapeFly 工坊实机搭建画面">
+        </div>
+        <div class="stat-stack">
+          <div class="stat-line"><strong>538</strong><span>20 天试玩存档，不等于 3,333 个玩家</span></div>
+          <div class="stat-line"><strong>387</strong><span>Pass 持有地址，平均每人约 8.6 张</span></div>
+          <div class="stat-line"><strong>5,707</strong><span>PvP 排位场次，少数高活跃用户撑高数据</span></div>
+          <div class="stat-line"><strong>0</strong><span>已实现的 FabX 用户网表导入；目前是路线图</span></div>
+        </div>
+      </div>
+      <p class="source-note">
+        证据来源：EmberWorld 官方 20 天数据、OKX NFT 市场、公开游戏配置与前端代码。
+        “FabX 网表接入”在官网明确标为开发方向，不应写成已上线能力。
+      </p>
+    </div>
+  </section>
+
+  <section class="slide" data-title="正确认识">
+    <div class="inner">
+      <p class="kicker">03 · What To Copy / What To Reject</p>
+      <h2>学“资产有用”，<br>不学“资产挖矿”。</h2>
+      <table class="compare">
+        <thead><tr><th>问题</th><th>EmberWorld</th><th>TapeFly 应该怎么做</th></tr></thead>
+        <tbody>
+          <tr><td>免费层</td><td class="them">0 Pass 只能 2 人；5 张才完整自动战斗</td><td class="us">第一关、第一场 PvP、全量复算真正免费</td></tr>
+          <tr><td>Pass 作用</td><td class="them">自动战斗、章节、每日金币</td><td class="us">赛季任务、排位席位、设计槽位、流片折扣</td></tr>
+          <tr><td>电路来源</td><td class="them">固定 100 个官方决策电路 + 参数配置</td><td class="us">玩家自己搭任意 NAND 大脑并全量验证</td></tr>
+          <tr><td>矿机连接</td><td class="them">FabX 品牌与未来接入方向</td><td class="us">真实网表导入/导出：矿机 ↔ 果蝇双向复用</td></tr>
+          <tr><td>收益</td><td class="them">Pass 日发金币，金币接 FAB</td><td class="us">按可核对任务发赛季奖，不做固定被动收益</td></tr>
+          <tr><td>主循环</td><td class="them">刷副本、配装、自动排位</td><td class="us">搭大脑、优化门数、PvP、复算、流片</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide" data-title="差异化">
+    <div class="inner">
+      <p class="kicker">04 · The Moat</p>
+      <h2>他们有游戏壳。<br>我们有<span class="accent">真正的大脑</span>。</h2>
+      <div class="split-visual">
+        <figure><img src="../promo-v2/gameplay-v4/build.png" alt="玩家在 TapeFly 工坊中接线"><figcaption>PLAYER-AUTHORED BODY + NERVES</figcaption></figure>
+        <figure><img src="../promo-v2/gameplay-v4/chip.png" alt="TapeFly 芯片视图与 NAND 电路"><figcaption>REAL NAND NETLIST · 4096 CHECKS</figcaption></figure>
+      </div>
+      <div class="principle">
+        <div><strong>不是配置策略</strong><span>玩家真的接神经、搭建状态位和逻辑门。</span></div>
+        <div><strong>不是黑盒 AI</strong><span>同一输入、同一设计，结果必须能逐项复算。</span></div>
+        <div><strong>不是纪念图片</strong><span>同一个大脑可以进 PvP、链上流片和硬件。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="产品闭环">
+    <div class="inner">
+      <p class="kicker">05 · Product Thesis</p>
+      <h2>一张大脑，<span class="accent">七个可复用出口</span>。</h2>
+      <div class="asset-map">
+        <div class="asset-list">
+          <div class="asset-row"><b>零件</b><span>改变身体、感官、成本</span><i>→</i><span>每一关都有不同最优组合</span></div>
+          <div class="asset-row"><b>接线</b><span>形成行为与逻辑</span><i>→</i><span>产生可验证的 NAND 大脑</span></div>
+          <div class="asset-row"><b>大脑</b><span>进入闯关或 PvP</span><i>→</i><span>产出成绩、排名和可复算记录</span></div>
+          <div class="asset-row"><b>电路 NFT</b><span>流片到 X Layer</span><i>→</i><span>进入矿机、其他游戏、智能硬件</span></div>
+          <div class="asset-row"><b>Passport</b><span>记录赛季身份</span><i>→</i><span>解锁任务与更高阶挑战</span></div>
+          <div class="asset-row"><b>BEM</b><span>支付额外使用</span><i>→</i><span>官方题、加速流片、额外挑战</span></div>
+          <div class="asset-row"><b>TapeRelay Pack</b><span>封装设计、回放与证明</span><i>→</i><span>无钱包分享、AI 导入、DeWeb 复用</span></div>
+        </div>
+        <div class="loop" aria-label="TapeFly 资产循环图">
+          <div class="orbit">
+            <div class="orbit-center">可验证<br>大脑</div>
+            <div class="orbit-node n1">搭身体 / 接神经</div>
+            <div class="orbit-node n2">4096 全量验证</div>
+            <div class="orbit-node n3">每日榜 / PvP</div>
+            <div class="orbit-node n4">X Layer 流片</div>
+            <div class="orbit-node n5">FabX / 硬件复用</div>
+          </div>
+        </div>
+      </div>
+      <p class="big-quote" style="margin-top:30px">每个资产都必须回答一句话：<span class="accent">“它下一步能干什么？”</span></p>
+    </div>
+  </section>
+
+  <section class="slide" data-title="好玩优先">
+    <div class="inner">
+      <p class="kicker">06 · Fun Before Economy</p>
+      <h2>先做出<span class="accent">“再来一次”</span>，<br>再谈 Passport 和 BEM。</h2>
+      <p class="lead">
+        无人奖励时仍愿意重跑，才算游戏成立。玩家不是因为 NFT 留在关卡里，
+        而是因为“刚才那颗大脑为什么没转弯，我想再改一根线”。
+      </p>
+      <div class="hook-chain" aria-label="TapeFly 好玩循环">
+        <div class="hook"><b>造</b><small>用 30 秒拼出一只有缺陷的果蝇</small></div>
+        <div class="hook"><b>放</b><small>松开控制，看它自己行动</small></div>
+        <div class="hook"><b>意外</b><small>它撞墙、绕路或做出意料外选择</small></div>
+        <div class="hook"><b>看懂</b><small>回放到失败刻，找到那根错线</small></div>
+        <div class="hook"><b>改</b><small>只换一根线或一个零件</small></div>
+        <div class="hook"><b>立刻重跑</b><small>几秒内看到变化，而不是读完一页说明</small></div>
+      </div>
+      <div class="grid-3" style="margin-top:24px">
+        <div class="card"><span class="number">FUN 01</span><h3>身体真的有用</h3><p>翅膀位置、重量、感官朝向和配重立刻改变路径，不只是数值加一。</p></div>
+        <div class="card"><span class="number">FUN 02</span><h3>因果看得见</h3><p>失败不是“伤害不够”，而是能回看到“左眼接反了右翅”。</p></div>
+        <div class="card"><span class="number">FUN 03</span><h3>一局只要几分钟</h3><p>搭 30 秒、跑 30 秒、改一根线再跑。短循环比大章节更重要。</p></div>
+      </div>
+      <div class="grid-2" style="margin-top:18px">
+        <div class="card">
+          <h3>前 10 分钟必须发生</h3>
+          <ol class="mono" style="color:#c5d4ce;line-height:2">
+            <li>装上两只翅膀，第一次起飞</li>
+            <li>接上眼睛，看见转向</li>
+            <li>第一次撞墙，看懂原因</li>
+            <li>加入记忆格，绕过蜘蛛</li>
+            <li>带回战利品，主动再跑一局</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>无 Web3 试玩门槛</h3>
+          <p>不看 Whitepaper，不连钱包，不领 NFT，不领 BEM。只测一个结论：</p>
+          <p class="mono accent" style="font-size:20px">失败后，用户是否主动按“再飞一次”？</p>
+          <p>如果答案是否定的，就不应该继续堆章节和经济系统。</p>
+        </div>
+      </div>
+      <div class="gates">
+        <div class="gate"><strong>&lt; 90s</strong><span>第一次成功起飞的快乐</span></div>
+        <div class="gate"><strong>&gt; 70%</strong><span>失败后主动重试</span></div>
+        <div class="gate"><strong>&gt; 50%</strong><span>能说出自己改了什么</span></div>
+        <div class="gate"><strong>&gt; 20%</strong><span>愿意分享设计或回放</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="主循环">
+    <div class="inner">
+      <p class="kicker">07 · The New Daily Loop</p>
+      <h2>不做四人小队。<br>让一颗大脑<span class="amber">每天再跑一次</span>。</h2>
+      <p class="lead">
+        第一版只做一只果蝇：玩家选路线、收零件、改一根线，再交给电路自己跑。
+        不做队伍编成、四角色切换和装备背包地狱。
+      </p>
+      <div class="scope-lock" aria-label="单果蝇垂直切片范围">
+        <strong>1 FLY</strong>
+        <span>1 BRAIN</span>
+        <span>3 ROOMS</span>
+        <span>1 BOSS</span>
+        <em>3–5 MIN / RUN</em>
+      </div>
+      <div class="grid-3">
+        <div class="card"><span class="number">DAILY 01</span><h3>一只果蝇一条路线</h3><p>玩家只选入口和路线；进房后由电路自己找糖、躲敌人、攻击或撤退。</p></div>
+        <div class="card"><span class="number">DAILY 02</span><h3>失败后改一根线</h3><p>回放到失败刻，高亮错误条件或反接神经。用户当天就能看到自己进步。</p></div>
+        <div class="card"><span class="number">DAILY 03</span><h3>一局只换一个零件</h3><p>掉落只影响这颗大脑，不做 40 件装备管理；每个新零件都必须改变接线或策略。</p></div>
+        <div class="card"><span class="number">WEEKLY 01</span><h3>1v1：我的脑 vs 你的脑</h3><p>双方各交一颗大脑，系统自动战斗，结果逐刻可重放。平局先比门数，再比深度。</p></div>
+        <div class="card"><span class="number">WEEKLY 02</span><h3>一人挑战 Genesis</h3><p>官方 50 门大脑守擂；玩家和 AI 提交挑战设计，任何人都能复核结果。</p></div>
+        <div class="card"><span class="number">SEASON</span><h3>冠军脑进入赛季</h3><p>验证通过的大脑可流片成 Season Circuit，下一季继续作为签名大脑或对手。</p></div>
+      </div>
+      <div class="hook-chain" aria-label="TapeFly 钩子链">
+        <div class="hook"><b>搭</b><small>零件和接线</small></div>
+        <div class="hook"><b>验</b><small>4096 输入全量核对</small></div>
+        <div class="hook"><b>比</b><small>每日榜 / PvP</small></div>
+        <div class="hook"><b>存</b><small>TapeOut 电路 NFT</small></div>
+        <div class="hook"><b>用</b><small>矿机 / 其他游戏 / 硬件</small></div>
+        <div class="hook"><b>再优化</b><small>更少门、更深策略、更高排名</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Pass 2.0">
+    <div class="inner">
+      <p class="kicker">08 · Passport 2.0</p>
+      <h2>把“纪念凭证”<br>改成<span class="accent">赛季通行证</span>。</h2>
+      <div class="grid-3">
+        <div class="card"><span class="tag green">免费</span><h3>Explorer</h3><p>第一章、每日 1 次挑战、浏览器复算、公开设计库。</p></div>
+        <div class="card"><span class="tag hot">核心</span><h3>Builder Pass</h3><p>每日任务、额外 PvP、设计槽位、失败诊断、赛季积分。</p></div>
+        <div class="card"><span class="tag">进阶</span><h3>Circuit Pass</h3><p>持有已验证 Circuit NFT：专属挑战、流片折扣、矿机接口、实体权益。</p></div>
+      </div>
+      <div class="grid-2" style="margin-top:22px">
+        <div class="card">
+          <h3>赛季分公式</h3>
+          <p class="mono accent" style="font-size:18px">Score = 通关 × 门数 × 深度 × PvP胜场 × 验证质量</p>
+          <p>公式在赛季开始前写死，链上哈希公开，服务器只提交可核对事件。</p>
+        </div>
+        <div class="card">
+          <h3>BEM 只做“油”</h3>
+          <p>额外排位、官方 PoD 题、加速流片、批量复算、硬件任务包。Steam 和网页基础游玩继续免费。</p>
+        </div>
+      </div>
+      <p class="source-note">关键：不做固定日收益率，不把 Passport 写成理财产品。资产价值来自使用权、竞赛资格和稀缺设计记录。</p>
+    </div>
+  </section>
+
+  <section class="slide" data-title="TapeRelay">
+    <div class="inner">
+      <p class="kicker">09 · Proof &amp; Distribution Layer</p>
+      <h2>把一颗大脑<br>变成<span class="accent">可分享的证明包</span>。</h2>
+      <p class="lead">
+        TapeRelay 不接管实时游戏服务器。它负责把设计、回放、视频和验证报告封装成可校验资产，
+        让普通浏览器、AI Agent 和 DeWeb 应用无需钱包即可读取。
+      </p>
+      <div class="grid-2" style="margin-top:28px">
+        <div class="card">
+          <p class="kicker" style="margin-bottom:14px">Brain Pack · Manifest</p>
+          <h3>每个公开设计一个内容包</h3>
+          <div class="asset-list" style="margin-top:18px">
+            <div class="asset-row"><b>design.json</b><span>零件、接线、参数</span><i>＋</i><span>可 fork 与重新编辑</span></div>
+            <div class="asset-row"><b>proof.json</b><span>4,096 输入核对结果</span><i>＋</i><span>任何人可重算</span></div>
+            <div class="asset-row"><b>replay.json</b><span>逐刻战局与决策记录</span><i>＋</i><span>可拖回失败时刻</span></div>
+            <div class="asset-row"><b>clip.mp4</b><span>通关视频或 GIF</span><i>＋</i><span>浏览器边下边播</span></div>
+            <div class="asset-row"><b>circuit.hex</b><span>TapeOut NAND 字节</span><i>＋</i><span>可继续流片</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <span class="tag green">现在就能做</span>
+          <h3 style="margin-top:18px">不把它当后端，先当证明 CDN</h3>
+          <div class="stat-stack" style="margin-top:22px">
+            <div class="stat-line"><strong>0</strong><span>终端用户下载、播放不需要钱包或 gas</span></div>
+            <div class="stat-line"><strong>SHA</strong><span>按块命名，客户端逐字节核对</span></div>
+            <div class="stat-line"><strong>5 GiB</strong><span>测试期每个官方节点给每枚电路的免费额度</span></div>
+            <div class="stat-line"><strong>3×</strong><span>默认多节点副本；仍需保留现有 CDN 作为 fallback</span></div>
+          </div>
+          <p class="source-note">
+            Alpha 限制：5 个官方节点目前由同一团队运营；消息与对象均有时效规则；
+            实时 PvP、排行榜、反作弊仍由 TapeFly 服务端负责。
+          </p>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:18px">
+        <div class="card"><span class="number">POC · 2–3 天</span><h3>宣传与回放</h3><p>上传 Demo 视频、截图、一个真实回放和验证 JSON，在 TapeFly 页面直接播放并展示 manifest。</p></div>
+        <div class="card"><span class="number">PRODUCT · 2 周</span><h3>设计资产包</h3><p>发布设计时自动生成 Brain Pack；AI Agent 提交时必须附带可校验 manifest。</p></div>
+        <div class="card"><span class="number">EXPAND · 4–8 周</span><h3>DeWeb 镜像</h3><p>做 Workshop 的 DeWeb 镜像、异步 PvP 邀请和结果通知；主站继续作为稳定入口。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="矿机闭环">
+    <div class="inner">
+      <p class="kicker">10 · Miner ↔ Fly</p>
+      <h2>矿机持有者进得来，<br>果蝇玩家<span class="mint">出得去</span>。</h2>
+      <div class="asset-map">
+        <div class="asset-list">
+          <div class="asset-row"><b>FabX 矿机大脑</b><span>把已验证网表导入 Brawl</span><i>→</i><span>成为队友或对手大脑</span></div>
+          <div class="asset-row"><b>Brawl 优化</b><span>用更少 NAND 完成任务</span><i>→</i><span>产生更优设计成绩</span></div>
+          <div class="asset-row"><b>TapeOut</b><span>把冠军大脑流片</span><i>→</i><span>成为可 eval 的 Circuit NFT</span></div>
+          <div class="asset-row"><b>跨场景复用</b><span>同一网表进入 FabX / 游戏 / 硬件</span><i>→</i><span>资产开始复利</span></div>
+        </div>
+        <div class="card">
+          <p class="kicker" style="margin-bottom:10px">必须做真，不要做 PPT</p>
+          <h3>P0 技术验证</h3>
+          <ol class="mono" style="color:#c5d4ce;line-height:2">
+            <li>读取 FabX 网表与接口</li>
+            <li>转换为 TapeFly 大脑输入/输出</li>
+            <li>全量 4,096 验证</li>
+            <li>进入 Brawl PvP</li>
+            <li>一键流片回 X Layer</li>
+          </ol>
+          <p class="source-note">EmberWorld 官网把网表接入写成未来规划；谁先真正打通，谁就拿到“矿机有理由来游戏”的第一解释权。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="路线图">
+    <div class="inner">
+      <p class="kicker">11 · Execution</p>
+      <h2>90 天只做一条主线。<br>每一阶段都带<span class="amber">出口</span>。</h2>
+      <div class="timeline">
+        <div class="phase">
+          <span class="when">0–14 天</span>
+          <h3>先把闭环跑通</h3>
+          <ul>
+            <li>单果蝇 1 章 3 房 1 Boss 垂直切片</li>
+            <li>5 人无 Web3 试玩，验证“再来一次”</li>
+            <li>Workshop → TapeOut 字节 → X Layer → 全量核对</li>
+            <li>1v1 人 vs AI 竞技场 MVP</li>
+            <li>一键浏览器复算</li>
+            <li>TapeRelay Brain Pack POC</li>
+            <li>领取与排位反脚本</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <span class="when">15–30 天</span>
+          <h3>做出“每天跑一次”</h3>
+          <ul>
+            <li>单果蝇每日种子远征</li>
+            <li>最少门数 / 最快 / 最低深度榜</li>
+            <li>Builder Pass 任务系统</li>
+            <li>回放与证明包进入设计库</li>
+            <li>BEM 消费第一版</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <span class="when">31–60 天</span>
+          <h3>接真实资产</h3>
+          <ul>
+            <li>FabX 网表导入/导出</li>
+            <li>玩家大脑 NFT 进入 1v1 PvP</li>
+            <li>DeWeb 镜像 + 异步挑战消息</li>
+            <li>官方 PoD 周赛</li>
+            <li>Steam demo + 愿望单</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <span class="when">61–90 天</span>
+          <h3>从一颗脑扩到场景</h3>
+          <ul>
+            <li>Circuit holder 权益</li>
+            <li>跨游戏大脑接口</li>
+            <li>硬件果蝇 BOM / 原型</li>
+            <li>公开赛季与赞助挑战</li>
+          </ul>
+        </div>
+      </div>
+      <div class="gates">
+        <div class="gate"><strong>&lt; 60s</strong><span>首次进入 → 完成第一次接线</span></div>
+        <div class="gate"><strong>&gt; 70%</strong><span>新手挑战完成率</span></div>
+        <div class="gate"><strong>&gt; 20%</strong><span>次日回访目标，先验证再扩张</span></div>
+        <div class="gate"><strong>100%</strong><span>上榜与流片结果可重算</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="决策">
+    <div class="inner">
+      <p class="kicker">12 · Decisions Required</p>
+      <h2>下一步不是“再做功能”。<br>是确定七条产品规则。</h2>
+      <div class="decision-list">
+        <div class="decision"><span class="no">01</span><div><b>Workshop 是唯一主漏斗</b><small>Brawl 是竞技场，不再与主游戏抢入口。</small></div><span class="status">确定</span></div>
+        <div class="decision"><span class="no">02</span><div><b>Passport 只做赛季权益，不做固定收益</b><small>所有奖励绑定已验证通关、门数和 PvP 胜场。</small></div><span class="status">确定</span></div>
+        <div class="decision"><span class="no">03</span><div><b>FabX 网表双向接入列为 P0</b><small>这是 EmberWorld 尚未兑现、而 TapeFly 可以领先的硬钩子。</small></div><span class="status">立即验证</span></div>
+        <div class="decision"><span class="no">04</span><div><b>先人 vs AI，再玩家 vs 玩家</b><small>用可复算和低匹配成本先建立每日竞技习惯。</small></div><span class="status">两周内</span></div>
+        <div class="decision"><span class="no">05</span><div><b>TapeRelay 只做内容与证明分发</b><small>先验证 Brain Pack、回放和 DeWeb 镜像；不把 Alpha 网络当实时游戏后端。</small></div><span class="status">POC</span></div>
+        <div class="decision"><span class="no">06</span><div><b>第一版坚持一只果蝇、一颗大脑</b><small>不做四人编队、不做 40 件装备、不做四角色切换；降低认知和内容负担。</small></div><span class="status">硬约束</span></div>
+        <div class="decision"><span class="no">07</span><div><b>无奖励也愿意重跑，才允许继续开发</b><small>钱包、NFT、BEM 全部拿掉后，游戏本身仍必须产生“再改一根线”的冲动。</small></div><span class="status">先验收</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide ending" id="contact" data-title="结论">
+    <div class="inner">
+      <p class="kicker">The TapeFly Thesis</p>
+      <h2>不是再做一个链游。<br>是让<span class="accent">每个人都能发行一颗可验证的大脑</span>。</h2>
+      <p class="lead">
+        Workshop 让人学会造，Brawl 让人愿意比，TapeOut 让成果能拥有，FabX 与硬件让同一颗大脑继续被使用。
+        资产的价值不来自“持有会涨”，而来自它下一步还能做什么。
+      </p>
+      <div class="wordmark">BUILD · PROVE · COMPETE · TAPE OUT</div>
+      <p class="source-note">
+        主要参考：
+        <a href="https://1-2-300.tapeoutscan.io/" target="_blank" rel="noreferrer">EmberWorld 产品站</a> ·
+        <a href="https://emberworld.net/api/config" target="_blank" rel="noreferrer">公开游戏配置</a> ·
+        <a href="https://x.com/EmberWorldX/status/2123416857877397892" target="_blank" rel="noreferrer">官方 20 天数据</a> ·
+        <a href="https://x.com/zx_hey/article/2123673273322053931" target="_blank" rel="noreferrer">玩家入门指南</a> ·
+        <a href="https://web3.okx.com/zh-hans/nft/collection/xlayer/emberworld-pass-1" target="_blank" rel="noreferrer">OKX Pass 市场</a> ·
+        <a href="https://www.taperelay.com/developers" target="_blank" rel="noreferrer">TapeRelay 开发者指南</a>
+      </p>
+    </div>
+  </section>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const rail = document.querySelector(".rail");
+    slides.forEach((slide, index) => {
+      const link = document.createElement("a");
+      link.href = `#slide-${index + 1}`;
+      link.textContent = String(index + 1).padStart(2, "0");
+      link.title = slide.dataset.title || `第 ${index + 1} 页`;
+      slide.id = `slide-${index + 1}`;
+      rail.appendChild(link);
+    });
+    const navLinks = [...rail.querySelectorAll("a")];
+    const progress = document.getElementById("progress");
+    function updateProgress() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.width = `${max > 0 ? Math.min(100, scrollY / max * 100) : 0}%`;
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const index = slides.indexOf(entry.target);
+        navLinks.forEach((link, i) => link.classList.toggle("on", i === index));
+      });
+    }, { threshold: 0.52 });
+    slides.forEach(slide => observer.observe(slide));
+    addEventListener("scroll", updateProgress, { passive: true });
+    updateProgress();
+    addEventListener("keydown", event => {
+      if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(event.key)) {
+        const current = slides.findIndex(slide => {
+          const rect = slide.getBoundingClientRect();
+          return rect.top <= innerHeight * .35 && rect.bottom >= innerHeight * .35;
+        });
+        if (current < slides.length - 1) {
+          event.preventDefault();
+          slides[current + 1].scrollIntoView({ behavior: "smooth" });
+        }
+      }
+      if (["ArrowUp", "ArrowLeft", "PageUp"].includes(event.key)) {
+        const current = slides.findIndex(slide => {
+          const rect = slide.getBoundingClientRect();
+          return rect.top <= innerHeight * .35 && rect.bottom >= innerHeight * .35;
+        });
+        if (current > 0) {
+          event.preventDefault();
+          slides[current - 1].scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    });
+  </script>
+</body>
+</html>

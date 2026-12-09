@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06191e">
+<title>TapeFly · 当 PvE 游戏长在 NAND 电路上</title>
+<style>
+  :root {
+    --bench: #06191e;
+    --bench-2: #081c21;
+    --slide: #0c252b;
+    --chalk: #e8f0eb;
+    --fog: #8ba9a5;
+    --agar: #f2b64b;
+    --yeast: #a3e36a;
+    --eye: #f0454f;
+    --frost: #86a7d6;
+    --wire: #1f4148;
+    --line: rgba(232, 240, 235, .12);
+    --mono: "JetBrains Mono", "SFMono-Regular", Menlo, ui-monospace, monospace;
+    --sans: "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bench); color: var(--chalk); scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    line-height: 1.75;
+    background:
+      radial-gradient(ellipse at 80% 0%, rgba(242,182,75,.06), transparent 40rem),
+      radial-gradient(ellipse at 5% 60%, rgba(163,227,106,.05), transparent 36rem),
+      var(--bench);
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* hero */
+  .hero { padding: 96px 0 72px; text-align: center; position: relative; }
+  .hero .tag {
+    display: inline-block;
+    font: 700 11px/1 var(--mono);
+    letter-spacing: .22em;
+    color: var(--agar);
+    border: 1px solid rgba(242,182,75,.4);
+    border-radius: 999px;
+    padding: 8px 16px;
+    margin-bottom: 26px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.15; margin: 0 0 18px; font-weight: 800; }
+  .hero h1 em { font-style: normal; color: var(--agar); }
+  .hero p.lead { font-size: 17px; color: var(--fog); max-width: 720px; margin: 0 auto 30px; }
+  .hero .momo { width: 172px; margin: 8px auto 0; filter: drop-shadow(0 12px 40px rgba(242,182,75,.25)); }
+
+  /* section frame */
+  section.block { padding: 58px 0; border-top: 1px solid var(--line); }
+  .kicker { font: 700 11px/1 var(--mono); letter-spacing: .22em; color: var(--yeast); text-transform: uppercase; margin: 0 0 10px; }
+  h2 { font-size: clamp(24px, 3.6vw, 34px); margin: 0 0 14px; line-height: 1.25; }
+  h2 em { font-style: normal; color: var(--agar); }
+  .block p.note { color: var(--fog); font-size: 15px; max-width: 760px; }
+
+  /* comparison cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 28px; }
+  .card {
+    background: var(--bench-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+    position: relative;
+  }
+  .card .no {
+    position: absolute; top: 18px; right: 20px;
+    font: 700 11px/1 var(--mono); color: var(--fog);
+    border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0; font-size: 14px; color: var(--fog); }
+  .card p b { color: var(--chalk); }
+  .card .stamp {
+    display: inline-block; margin: 0 0 10px;
+    font: 700 10px/1 var(--mono); letter-spacing: .12em;
+    padding: 5px 9px; border-radius: 5px;
+  }
+  .s-true  { color: #06191e; background: var(--yeast); }
+  .s-half  { color: #06191e; background: var(--agar); }
+  .s-false { color: var(--bench); background: var(--eye); }
+  .s-plan  { color: #06191e; background: var(--frost); }
+
+  /* figures */
+  figure.shot { margin: 28px 0 0; }
+  figure.shot img {
+    width: 100%; border-radius: 14px;
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 70px rgba(0,0,0,.5);
+  }
+  figure.shot figcaption {
+    margin-top: 12px; font: 12px/1.6 var(--mono);
+    color: var(--fog); letter-spacing: .08em;
+    display: flex; align-items: center; gap: 10px;
+  }
+  figure.shot figcaption::before { content: "▸"; color: var(--agar); }
+
+  /* truth table demo */
+  .table-demo {
+    margin-top: 26px;
+    background: var(--bench-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    font-family: var(--mono);
+    font-size: 13px;
+    overflow-x: auto;
+  }
+  .table-demo table { border-collapse: collapse; width: 100%; min-width: 520px; }
+  .table-demo th, .table-demo td {
+    border: 1px solid var(--wire);
+    padding: 7px 10px; text-align: center;
+  }
+  .table-demo th { color: var(--fog); font-weight: 700; background: rgba(255,255,255,.03); }
+  .table-demo td { color: var(--chalk); }
+  .table-demo .bit-on { color: var(--yeast); font-weight: 800; }
+  .table-demo .bit-off { color: var(--wire); }
+  .table-demo .fire { color: var(--agar); font-weight: 800; }
+  .table-demo .rest { color: var(--fog); }
+
+  /* gate diagram */
+  .gates { margin-top: 26px; background: var(--bench-2); border: 1px solid var(--line); border-radius: 14px; padding: 26px 24px; }
+  .gates .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 13px/1.5 var(--mono); }
+  .gates .lbl { color: var(--fog); width: 130px; font-size: 12px; flex: none; }
+  .gchip {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--wire); border-radius: 8px;
+    padding: 7px 12px; color: var(--chalk); background: rgba(255,255,255,.03);
+    white-space: nowrap;
+  }
+  .gchip.nand { border-color: rgba(242,182,75,.55); color: var(--agar); }
+  .gchip.final { border-color: rgba(163,227,106,.55); color: var(--yeast); }
+  .gchip .op { font-weight: 800; }
+  .gates .arrow { color: var(--fog); }
+
+  /* PoD formula */
+  .pod {
+    margin-top: 26px;
+    border-radius: 14px;
+    border: 1px solid rgba(242,182,75,.35);
+    background: linear-gradient(135deg, rgba(242,182,75,.08), rgba(6,25,30,.9));
+    padding: 26px;
+  }
+  .pod .formula {
+    font: 700 clamp(15px, 2.6vw, 21px)/1.5 var(--mono);
+    color: var(--chalk); letter-spacing: .02em;
+    margin: 0 0 14px;
+  }
+  .pod .formula b { color: var(--agar); }
+  .pod ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--fog); }
+  .pod ul li { margin: 6px 0; }
+  .pod ul li b { color: var(--chalk); }
+
+  /* roadmap */
+  .steps { margin-top: 28px; display: grid; gap: 14px; }
+  .step {
+    display: grid; grid-template-columns: 54px 1fr; gap: 16px;
+    background: var(--bench-2); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .step .idx {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: grid; place-items: center;
+    font: 800 16px/1 var(--mono); color: #06191e; background: var(--yeast);
+  }
+  .step.p1 .idx { background: var(--agar); }
+  .step.p2 .idx { background: var(--frost); }
+  .step h3 { margin: 0 0 4px; font-size: 16px; }
+  .step h3 .prio { font: 700 10px/1 var(--mono); padding: 3px 7px; border-radius: 4px; vertical-align: 2px; margin-left: 8px; letter-spacing: .1em; }
+  .p-now { color: #06191e; background: var(--yeast); }
+  .p-next { color: #06191e; background: var(--frost); }
+  .step p { margin: 0; font-size: 13.5px; color: var(--fog); }
+  .step p code { font: 12px var(--mono); color: var(--yeast); }
+
+  /* footer */
+  footer { padding: 44px 0 60px; border-top: 1px solid var(--line); text-align: center; }
+  footer .links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  footer .links a {
+    font: 700 12px/1 var(--mono); letter-spacing: .1em;
+    border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px;
+    transition: .2s;
+  }
+  footer .links a:hover { border-color: var(--agar); color: var(--agar); }
+  footer p { color: var(--fog); font-size: 13px; margin: 10px 0 0; }
+
+  /* toc */
+  .toc {
+    position: fixed; left: 20px; top: 50%; transform: translateY(-50%);
+    z-index: 60; display: grid; gap: 8px;
+  }
+  .toc a {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center;
+    font: 700 10px/1 var(--mono);
+    color: var(--fog); border: 1px solid var(--line);
+    background: rgba(6,25,30,.7); text-decoration: none;
+    transition: .2s;
+  }
+  .toc a:hover { color: #06191e; background: var(--agar); border-color: var(--agar); }
+  @media (max-width: 860px) { .toc { display: none; } }
+</style>
+</head>
+<body>
+
+<nav class="toc">
+  <a href="#truth">1</a>
+  <a href="#anatomy">2</a>
+  <a href="#pod">3</a>
+  <a href="#vision">4</a>
+  <a href="#roadmap">5</a>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<header class="hero wrap">
+  <span class="tag">TAPEFLY PVE × TAPEOUT · 深度结合提案</span>
+  <h1>别的游戏掉装备，<br>我们的游戏<em>造电路</em></h1>
+  <p class="lead">
+    一款 3D 动作肉鸽：你拼好一只机械果蝇，在培养皿里活过五波虫群、击溃机械蛛母。
+    你的每次 Build 都是真实的 NAND 电路——通关那一刻，这颗大脑以真实字节、真实 SHA-256、
+    全量 2,048 输入逐位验证，签上你的钱包，上链成为 Circuit NFT。
+  </p>
+  <img class="momo" src="../promo-v2/characters/tapefly-momo-v1.png" alt="TapeFly 机械果蝇">
+</header>
+
+<!-- ═══════════════ 1 · 诚实分账 ═══════════════ -->
+<section class="block" id="truth">
+  <div class="wrap">
+    <p class="kicker">01 · 诚实分账</p>
+    <h2>游戏里到底<em>哪些东西</em>是电路？</h2>
+    <p class="note">先摊牌：哪些已经真结合，哪些只是借了名字。这页提案就是把右列全部变绿。</p>
+
+    <div class="cards">
+      <div class="card">
+        <span class="no">A</span>
+        <span class="stamp s-true">已真结合</span>
+        <h3>🔧 工坊（Workshop）</h3>
+        <p>设计 → <b>真 NAND 网表</b> → 7 字节/门 TapeOut 格式 → SHA-256。可导出 Verilog，可用钱包把指纹记录上链，服务器逐字节回验。<b>样板间。</b></p>
+      </div>
+      <div class="card">
+        <span class="no">B</span>
+        <span class="stamp s-true">已真结合</span>
+        <h3>🧠 通关大脑（TapeOut 流片）</h3>
+        <p>通关 → 真网表（11 输入 → 4 输出）→ 真字节 → <b>全量 2,048 输入逐位验证</b> → /tapeout 签名上链 → 链上 eval 回验。<b>刚打通。</b></p>
+      </div>
+      <div class="card">
+        <span class="no">C</span>
+        <span class="stamp s-half">半结合</span>
+        <h3>⚡ NAND 触发芯片</h3>
+        <p>每颗芯片有门数/深度、进了网表——但玩家只能看到「5 NAND · D3」一行字，<b>看不见电路长什么样</b>。</p>
+      </div>
+      <div class="card">
+        <span class="no">D</span>
+        <span class="stamp s-false">未结合</span>
+        <h3>🔩 零件 · NAND 货币</h3>
+        <p>毒针炮、复合甲…全是纯数值词条；局内「NAND 余额」只是叫 NAND 的金币。<b>这正是割裂感的来源。</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 2 · 现在的真东西 ═══════════════ -->
+<section class="block" id="anatomy">
+  <div class="wrap">
+    <p class="kicker">02 · 现在已经真到什么程度</p>
+    <h2>一颗芯片 = <em>一张真电路</em></h2>
+    <p class="note">
+      远征的触发大脑是纯组合逻辑：7 个事件位（冲刺结束 / 擦弹 / 击杀 / 拾糖 / 危险迫近 / 濒死 / 破盾）+ 4 个槽就绪位，共 11 个输入；
+      4 个输出——「这个槽现在开火」。规则一句话：<b>事件发生 且 该槽冷却完毕 → 开火</b>。
+    </p>
+
+    <div class="gates">
+      <div class="row">
+        <span class="lbl">事件位 (7 in)</span>
+        <span class="gchip"><span class="op">IN</span> DASH_END · GRAZE · KILL · SUGAR · PROX · LOW_HP · SHIELD_HIT</span>
+      </div>
+      <div class="row">
+        <span class="lbl">就绪位 (4 in)</span>
+        <span class="gchip"><span class="op">IN</span> READY₀ · READY₁ · READY₂ · READY₃</span>
+      </div>
+      <div class="row">
+        <span class="lbl">每个装了芯片的槽</span>
+        <span class="gchip nand"><span class="op">NAND</span> (event_k, ready_k)</span>
+        <span class="arrow">→</span>
+        <span class="gchip nand"><span class="op">NAND</span> (body, body) = AND</span>
+        <span class="arrow">→</span>
+        <span class="gchip final"><span class="op">OUT</span> FIRE_k</span>
+      </div>
+      <div class="row">
+        <span class="lbl">空槽</span>
+        <span class="gchip"><span class="op">OUT</span> FIRE = 0（恒 NAND(1,1)）</span>
+      </div>
+    </div>
+
+    <div class="table-demo">
+      <table>
+        <tr><th>输入（示例）</th><th>DASH_END</th><th>KILL</th><th>READY₀</th><th>READY₁</th><th>→ FIRE₀</th><th>→ FIRE₁</th></tr>
+        <tr><td style="text-align:left">冲刺结束 & 槽0 就绪</td><td class="bit-on">1</td><td class="bit-off">0</td><td class="bit-on">1</td><td class="bit-off">0</td><td class="fire">1 开火</td><td class="rest">0</td></tr>
+        <tr><td style="text-align:left">冲刺结束 & 槽0 冷却中</td><td class="bit-on">1</td><td class="bit-off">0</td><td class="bit-off">0</td><td class="bit-off">0</td><td class="rest">0</td><td class="rest">0</td></tr>
+        <tr><td style="text-align:left">击杀 & 槽1 就绪</td><td class="bit-off">0</td><td class="bit-on">1</td><td class="bit-off">0</td><td class="bit-on">1</td><td class="rest">0</td><td class="fire">1 开火</td></tr>
+        <tr><td style="text-align:left">无事件</td><td class="bit-off">0</td><td class="bit-off">0</td><td class="bit-on">1</td><td class="bit-on">1</td><td class="rest">0</td><td class="rest">0</td></tr>
+      </table>
+      <p style="margin:14px 0 0; color:var(--fog); font-family:var(--sans); font-size:13px;">
+        ↑ 这不是比喻。2^11 = 2,048 种输入组合<b style="color:var(--chalk)">每一种</b>都在你通关时被逐位求值、
+        与游戏引擎的开火规则比对。不一致 → 弹窗直接禁止流片。链上还有免费的 eval() 供任何人复核。
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:26px;">
+      <figure class="shot" style="margin:0">
+        <img src="../promo-v2/gameplay-v4/chip.png" alt="NAND 电路视图">
+        <figcaption>真 NAND 网表 · 每一根线都是电路</figcaption>
+      </figure>
+      <figure class="shot" style="margin:0">
+        <img src="../promo-v2/gameplay-v4/build.png" alt="玩家搭建画面">
+        <figcaption>玩家亲手接线 · 不是抽卡数值</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 3 · PoD ═══════════════ -->
+<section class="block" id="pod">
+  <div class="wrap">
+    <p class="kicker">03 · 被浪费的宝藏</p>
+    <h2>TapeOut 生态自带一套<em>游戏规则</em>，我们还没用</h2>
+    <p class="note">
+      TapeOut 挖矿（Proof of Design）的评分函数，本质是一套现成的 build-craft 经济系统。
+      现在远征里「≤18 门就有超频加成」是我们拍脑袋的阈值；把它换成生态自己的公式，游戏规则就直接长在链上规则里。
+    </p>
+
+    <div class="pod">
+      <p class="formula">C = <b>A</b> × max(<b>d</b>, 1)³ &nbsp;·&nbsp; A = g + 6s &nbsp;·&nbsp; q = clamp(C<sub>ref</sub>/C, 0.25, 4)</p>
+      <ul>
+        <li><b>深度立方惩罚</b> → 游戏里「电路越浅，机体越猛」：玩家被迫在窄而浅的电路里榨出全部触发逻辑。</li>
+        <li><b>LATCH = 6 倍面积</b> → 记忆很贵：想给芯片加「记住连击数」，就得付真实成本，和生态矿工同一种取舍。</li>
+        <li><b>成本效率 q</b> → 和任务参考电路比便宜程度 → 远征的波次敌人可以用「参考大脑」标定，你的大脑按同一把尺子打分。</li>
+        <li>一句话：<b>「省钱省出战斗力」的贪欲，直接来自生态的数学</b>——不是我们编的数值表。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 4 · 愿景 ═══════════════ -->
+<section class="block" id="vision">
+  <div class="wrap">
+    <p class="kicker">04 · 结合愿景</p>
+    <h2>终局形态：<em>整只果蝇</em>都是一张网表</h2>
+    <p class="note">
+      现在只有触发核是电路。终局形态是：底盘上每个零件都是一个门，武器=输出级，装甲=屏蔽级，复眼=采样级——
+      <b>你的 Build = 一张可导出、可上链、可被任何游戏加载的 NAND 电路</b>（CBI 标准 profile）。
+      到那天，「道具」和「电路」的割裂感彻底消失，因为它们本来就是同一个东西。
+    </p>
+
+    <div class="cards">
+      <div class="card">
+        <span class="stamp s-plan">概念 A</span>
+        <h3>🔩 零件进门</h3>
+        <p>复合甲 = 屏蔽门，复眼 = 采样门。装上零件 = 往网表里<b>真的加一个 NAND</b>。流片时整张 Build 一起上链。</p>
+      </div>
+      <div class="card">
+        <span class="stamp s-plan">概念 B</span>
+        <h3>🧷 LATCH 记忆门</h3>
+        <p>生态第二种晶体管。芯片能记住本波已开火 / 连击计数 / 蓄力——但记忆按 6 倍面积计价，取舍即玩法。</p>
+      </div>
+      <div class="card">
+        <span class="stamp s-plan">概念 C</span>
+        <h3>📋 CBI 标准 profile</h3>
+        <p>远征大脑声明 <b>EXPEDITION-11x4/1</b> manifest。任何支持该 profile 的应用都能加载、验证、对战这颗大脑——大脑成为<b>跨游戏资产</b>。</p>
+      </div>
+      <div class="card">
+        <span class="stamp s-plan">概念 D</span>
+        <h3>🪞 REF 引用门</h3>
+        <p>生态的 REF 组件：电路里引用别人的门，作者拿版税、且不能挖矿。局内 REF 芯片真接作者署名与来源链接——创作者经济长在电路里。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 5 · 路线图 ═══════════════ -->
+<section class="block" id="roadmap">
+  <div class="wrap">
+    <p class="kicker">05 · 执行路线</p>
+    <h2>四步，全部<em>不碰代币</em>、不动玩法内核</h2>
+
+    <div class="steps">
+      <div class="step p1">
+        <div class="idx">1</div>
+        <div>
+          <h3>PoD 成本函数替换拍脑袋阈值 <span class="prio p-now">立即做</span></h3>
+          <p>「≤18 门超频」→ <code>C = A·d³</code> 评分。构建张力直接来自生态数学，正中「道具像普通肉鸽」的痛点。</p>
+        </div>
+      </div>
+      <div class="step p1">
+        <div class="idx">2</div>
+        <div>
+          <h3>电路可视化 + 真值表 <span class="prio p-now">立即做</span></h3>
+          <p>点开芯片看到门图和真值表（复用工坊可视化），结算页摆出 2,048 行验证表。「可验证」从数字变成看得见的东西。</p>
+        </div>
+      </div>
+      <div class="step p2">
+        <div class="idx">3</div>
+        <div>
+          <h3>零件进门 + CBI manifest <span class="prio p-next">下一步</span></h3>
+          <p>整只 Build 变一张网表；远征大脑声明 profile，跟工坊 FLY-12x3/1 同一套标准。</p>
+        </div>
+      </div>
+      <div class="step p2">
+        <div class="idx">4</div>
+        <div>
+          <h3>LATCH 记忆门 + REF 硬化 <span class="prio p-next">下一步</span></h3>
+          <p>第二种晶体管带来记忆玩法维度，6 倍面积即平衡；REF 真接署名版税。此后再评估「链上网表为权威开火规则」的深耦合。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="wrap">
+    <h2 style="margin:0">别的东西掉装备。<br>这里，你带走一颗电路大脑。</h2>
+    <div class="links">
+      <a href="https://tapefly.xyz/run">玩 · /run</a>
+      <a href="https://tapefly.xyz/tapeout">流片 · /tapeout</a>
+      <a href="https://tapefly.xyz/workshop">工坊 · /workshop</a>
+    </div>
+    <p>TapeFly · 独立项目 · 建立在 TapeOut / X Layer 之上 · 电路可在链上免费验证</p>
+  </div>
+</footer>
+
+</body>
+</html>

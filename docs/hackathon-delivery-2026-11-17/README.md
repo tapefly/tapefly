@@ -29,9 +29,9 @@ Workshop is the only primary product for this submission. Brain Brawl, Evolution
 
 ## Current facts that must remain consistent
 
-- The official 50-gate, 12-input, 3-output Genesis brain is live on X Layer as Circuit #2.
-- Circuit #2 uses the external Sillu test processor `0x99081e1D0CE916Cd5b2c53e769DFC3B000BFE9A4`.
-- Circuit #2 transaction: `0xa7ad0fd9b85e3290fbfe7d78dfba5c0ccc177d1723b3a9f6f18a1a87c937d5cd`.
+- The official 50-gate, 12-input, 3-output Genesis brain is live on X Layer.
+- The official circuit uses the TapeFly public processor `0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`.
+- Tape-out transaction: `0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a`.
 - Stored bytes match the 350-byte source and all `4,096 / 4,096` eval answers match.
 - A TapeFly-owned processor was created, but its NAND price was entered with the wrong unit and it is not usable for normal player purchases.
 - A stateful Workshop design has a complete local/server seal proof, but it has not been taped out on X Layer.

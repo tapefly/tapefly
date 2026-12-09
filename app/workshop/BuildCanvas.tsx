@@ -219,9 +219,10 @@ export default function BuildCanvas({
         ref={cv}
         onMouseMove={(e) => setHover(cellAt(e))}
         onMouseLeave={() => setHover(null)}
+        onPointerDown={(e) => setHover(cellAt(e))}
         onPointerMove={(e) => setHover(cellAt(e))}
         onPointerLeave={() => setHover(null)}
-        onClick={(e) => {
+        onPointerUp={(e) => {
           const r = cv.current!.getBoundingClientRect();
           const mx = e.clientX - r.left, my = e.clientY - r.top;
           if (mode === "wire") {

@@ -21,6 +21,7 @@ import {
   TACTICS, PARTS, RUN, BODY_SLOTS, report, aloneGates, budgetFor, rivalFor, newRun, buy, sellChip, sellPart, move, reroll, canFight, fight, practice,
   programOf, priceOf, fightRival, seedFor, isTactic, isPart, rivalGates, type TacticId, type Run, type Fight, type Offer, type Rival
 } from "@/sim/arena";
+import { brawlClaimReady } from "@/sim/circuit-claims";
 import { bodyOf, type GearId } from "@/sim/duel";
 import { encodeProgram, decodeProgram, type Program } from "@/sim/program";
 import { defaultFlyName } from "@/sim/identity";
@@ -309,8 +310,16 @@ function Summary({ run, today, flyName, best, onRestart, flash, toast }: { run: 
           </section>
         </div>
       </div>
-      {run.actions.length > 0 && (
+      {brawlClaimReady(run) && (
         <CircuitClaimButton payload={{ mode: "brawl", date: run.date, actions: run.actions }} />
+      )}
+      {run.actions.length > 0 && run.wins < 3 && (
+        <p className="fine">
+          {t(
+            `本局 ${run.wins} 胜。单局赢下至少 3 场正式对战，服务器复核整局操作后即可领取 Genesis Passport。`,
+            `${run.wins} win${run.wins === 1 ? "" : "s"} this run. Win at least three official fights in one run; the server will replay the run before issuing the Genesis Passport.`,
+          )}
+        </p>
       )}
       <div className={`toast ${toast ? "show" : ""}`} role="status">{toast}</div>
     </div>

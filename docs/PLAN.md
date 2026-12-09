@@ -111,7 +111,7 @@ The owner posts them from their GitHub account.
 - /tapeout has a working tape-out panel: connect wallet, buy NAND, simulate then tape out, verify all 4,096 answers via multicall (sim/onchain.ts).
 - eval inputs are now packed bit-wise (bit 0 of byte 0 = first pin), per the public format notes; the old one-byte-per-bit guess is kept as evalInputBytesPerBit.
 - /tapeout/processor creates the TapeFly processor from the operator's wallet (factory createCPU). After it exists, put its address in config/tapeout.json → tapeflyProcessor.
-- X Layer tape-out is live: official 50-gate brain, external Sillu processor `0x99081e1D0CE916Cd5b2c53e769DFC3B000BFE9A4`, Circuit #2, transaction `0xa7ad0fd9b85e3290fbfe7d78dfba5c0ccc177d1723b3a9f6f18a1a87c937d5cd`, all 4,096 answers and stored bytes verified.
+- X Layer tape-out is live: official 50-gate brain, TapeFly public processor `0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`, circuit `1`, transaction `0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a`, all 4,096 answers and stored bytes verified.
 - Open: read on chain where NAND sale money goes for the TapeFly processor before announcing it; champion prize.
 
 ## 2026-10-21 · Chinese by default

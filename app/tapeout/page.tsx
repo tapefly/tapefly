@@ -55,7 +55,7 @@ export default async function TapeOutPage() {
           <ol className="checklist">
             <li className="done"><i aria-hidden>✓</i><div><b>{t("你的本能已经是一个电路", "Your instincts are already a circuit")}</b><p>{t("大乱斗的战术芯片和觅食实验的开关，都会按 TapeOut 自己的格式编译成 NAND 门。你在那里看到的门数，就是流片要烧掉的晶体管数。", "Brain Brawl tactic chips and the forage switches compile to NAND gates in TapeOut’s own format. The gate count you see in either is the number of transistors a tape-out would burn.")}</p></div></li>
             <li><i aria-hidden>2</i><div><b>{t("用你自己的钱包流片", "Tape it out, from your own wallet")}</b><p>{t("用下面的面板：连接钱包，买够大脑需要的 NAND，流片。网站随后会向新电路问全部 4,096 个问题，证明它就是你的大脑。", "Use the panel below: connect a wallet, buy the NAND your brain needs, tape it out. The site then asks the new circuit all 4,096 questions to prove it is your brain.")}</p></div></li>
-            <li className="done"><i aria-hidden>✓</i><div><b>{t(`官方大脑已在 X Layer 上流片`, `The official brain is live on X Layer`)}</b><p>{t(`官方 50 门大脑已成为 Sillu 处理器上的电路 #${String(config.circuitId)}，全部 4,096 个答案和链上保存的 350 字节均已核对一致。`, `The official 50-gate brain is circuit #${String(config.circuitId)} on the Sillu processor; all 4,096 answers and the stored 350 bytes match.`)}</p></div></li>
+            <li className="done"><i aria-hidden>✓</i><div><b>{t(`官方大脑已在 X Layer 上流片`, `The official brain is live on X Layer`)}</b><p>{t(`官方 50 门大脑已在 TapeFly 公共处理器上流片为 X Layer 电路 #${String(config.circuitId)}，全部 4,096 个答案和链上保存的 350 字节均已核对一致。`, `The official 50-gate brain is live on TapeFly's public processor as X Layer circuit #${String(config.circuitId)}; all 4,096 answers and the stored 350 bytes match.`)}</p></div></li>
           </ol>
           <div className="row" style={{ marginTop: 16 }}>
             <Link className="btn primary" href="/workshop">{t("开始造果蝇", "Build a fly")}</Link>
@@ -63,7 +63,7 @@ export default async function TapeOutPage() {
           </div>
         </div>
 
-        <TapeoutPanel tapeflyProcessor={config.processor ?? config.tapeflyProcessor} />
+        <TapeoutPanel tapeflyProcessor={config.tapeflyProcessor ?? config.processor} />
 
         <h2 className="to-official">{t(`官方大脑：${bytesLength(BRAIN)} 字节`, `The official brain: ${bytesLength(BRAIN)} bytes`)}</h2>
         <div className="stats">

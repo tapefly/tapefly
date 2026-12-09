@@ -92,7 +92,7 @@ prove you saw it?*
 ## Honesty
 
 The official foraging circuit is built and tested against its rules on all 4096
-input words. It is live on X Layer as Circuit #2; all 4096 answers and the stored
+input words. It is live on X Layer on the TapeFly public processor; all 4096 answers and the stored
 bytes have been checked against the committed netlist (`npm run verify:onchain`).
 
 ## Brains, not just records

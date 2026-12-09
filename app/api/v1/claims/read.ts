@@ -1,5 +1,9 @@
 import { createPublicClient, http, type Address, type Hex } from "viem";
-import { CIRCUIT_CLAIMS_ABI } from "@/sim/circuit-claims";
+import {
+  CIRCUIT_CLAIMS_ABI,
+  PASSPORT721_ABI,
+  configuredClaimStandard,
+} from "@/sim/circuit-claims";
 import { claimContractAddress } from "@/sim/circuit-claims-server";
 import { XLAYER_CLAIM_CHAIN } from "@/sim/circuit-claims";
 
@@ -25,10 +29,11 @@ const client = createPublicClient({
 export async function readCircuitClaim(tokenId: string): Promise<StoredCircuitClaim | null> {
   const contract = claimContractAddress();
   if (!contract || !/^\d+$/.test(tokenId)) return null;
+  const abi = configuredClaimStandard() === "erc721" ? PASSPORT721_ABI : CIRCUIT_CLAIMS_ABI;
 
   const result = await client.readContract({
     address: contract,
-    abi: CIRCUIT_CLAIMS_ABI,
+    abi,
     functionName: "claims",
     args: [BigInt(tokenId)],
   });

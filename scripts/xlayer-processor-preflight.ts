@@ -1,4 +1,4 @@
-import { createPublicClient, encodeFunctionData, formatEther, formatUnits, http, parseEther } from "viem";
+import { createPublicClient, encodeFunctionData, formatEther, formatUnits, http, parseUnits } from "viem";
 import { xLayer } from "viem/chains";
 import { BEM, BEM_ABI, CHAIN_RPC, FACTORY, FACTORY_ABI } from "../sim/onchain";
 
@@ -20,7 +20,7 @@ async function main() {
     "FLY",
     "TapeFly: a fruit fly whose brain is a circuit of NAND gates. Independent project on X Layer. Players build deterministic brains, compare them, and tape the best ones out here.",
     1000000n,
-    parseEther("0.000001")
+    parseUnits("0.01", 8)
   ] as const;
 
   const result: Record<string, unknown> = {

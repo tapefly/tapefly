@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { tr, LANG_COOKIE, type Lang } from "./lang";
 
-const Ctx = createContext<Lang>("zh");
+const Ctx = createContext<Lang>("en");
 
 export function LangProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   return <Ctx.Provider value={lang}>{children}</Ctx.Provider>;
@@ -24,7 +24,7 @@ export function useLang() {
 export function LangToggle() {
   const { lang, setLang } = useLang();
   return (
-    <button type="button" className="lang-toggle" onClick={() => setLang(lang === "zh" ? "en" : "zh")} aria-label={lang === "zh" ? "Switch to English" : "切换到中文"}>
+    <button type="button" className="lang-toggle" onClick={() => setLang(lang === "zh" ? "en" : "zh")} aria-label={lang === "zh" ? "Switch to English" : "Switch to Chinese"}>
       {lang === "zh" ? "EN" : "中文"}
     </button>
   );

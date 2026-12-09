@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开放实验台 · 果蝇 1 号</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rig.css">
+</head>
+<body>
+<header class="rig-top">
+  <a class="back" href="index.html">果蝇 1 号</a>
+  <h1>开放实验台</h1>
+  <p class="status" id="status"></p>
+</header>
+
+<main class="rig">
+  <!-- protocol -->
+  <aside class="panel protocol" aria-label="实验方案">
+    <h2>实验方案</h2>
+    <fieldset>
+      <legend>视觉刺激</legend>
+      <div class="seg" role="radiogroup" id="stimSeg">
+        <button role="radio" aria-checked="true" data-v="loom">逼近</button>
+        <button role="radio" aria-checked="false" data-v="sweep">平移</button>
+        <button role="radio" aria-checked="false" data-v="none">无</button>
+      </div>
+    </fieldset>
+    <fieldset id="lvSet">
+      <legend>逼近速度 l/v <span class="hint">物体半径 ÷ 速度，越小越快</span></legend>
+      <div class="seg" role="radiogroup" id="lvSeg">
+        <button role="radio" aria-checked="false" data-v="10">10 ms</button>
+        <button role="radio" aria-checked="true" data-v="40">40 ms</button>
+        <button role="radio" aria-checked="false" data-v="80">80 ms</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>方位 <output id="azOut">45°</output></legend>
+      <input type="range" id="az" min="-150" max="150" step="5" value="45" aria-label="刺激方位角">
+      <div class="scale"><span>左 150°</span><span>正前</span><span>右 150°</span></div>
+    </fieldset>
+    <fieldset>
+      <legend>遗传操作</legend>
+      <label class="tog"><input type="checkbox" id="silLPLC2"><span><b>沉默 LPLC2</b><i>Kir2.1，让这类神经元不再放电</i></span></label>
+      <label class="tog"><input type="checkbox" id="silLC4"><span><b>沉默 LC4</b><i>Kir2.1</i></span></label>
+      <label class="tog"><input type="checkbox" id="silInh"><span><b>沉默抑制性输入</b><i>去掉 GABA / 谷氨酸输入</i></span></label>
+      <label class="tog red"><input type="checkbox" id="opto"><span><b>光遗传激活巨型纤维</b><i>CsChrimson，刺激开始时 635 nm 红光 50 ms</i></span></label>
+    </fieldset>
+    <div class="go">
+      <button id="btnRun" class="run">开始实验</button>
+      <button id="btnBatch">批量：每档 10 次</button>
+    </div>
+    <p class="fine" id="circuitLine"></p>
+  </aside>
+
+  <!-- camera -->
+  <section class="panel cam" aria-label="高速摄像">
+    <div class="ph"><h2>高速摄像</h2><span id="camNote">侧面 · 背光</span></div>
+    <canvas id="cam" aria-label="高速摄像画面"></canvas>
+    <p class="result" id="result" aria-live="polite">选好方案，点「开始实验」。</p>
+  </section>
+
+  <!-- imaging -->
+  <section class="panel img" aria-label="双光子成像">
+    <div class="ph"><h2>双光子成像</h2><span>GCaMP · 视叶 · 点一个神经元插电极</span></div>
+    <canvas id="imaging" aria-label="视觉神经元荧光"></canvas>
+  </section>
+
+  <!-- scope -->
+  <section class="panel scope" aria-label="电生理记录">
+    <div class="ph"><h2>电极记录</h2><span id="probeName">巨型纤维 · 加权和 u（不是真实膜电位）</span></div>
+    <canvas id="scope" aria-label="巨型纤维加权和与放电"></canvas>
+  </section>
+
+  <!-- raster -->
+  <section class="panel raster" aria-label="放电栅格图">
+    <div class="ph"><h2>放电栅格图</h2><span>每行一个神经元 · 对齐到刺激开始</span></div>
+    <canvas id="raster" aria-label="放电栅格图与直方图"></canvas>
+  </section>
+
+  <!-- curve -->
+  <section class="panel curve" aria-label="逃跑概率">
+    <div class="ph"><h2>逃跑概率</h2><span>你做的所有逼近实验</span></div>
+    <div class="legend" id="legend"></div>
+    <div class="chartwrap"><canvas id="curve" aria-label="不同逼近速度下的起飞比例"></canvas><div class="tip" id="tip" hidden></div></div>
+  </section>
+
+  <!-- log -->
+  <section class="panel log" aria-label="实验记录">
+    <div class="ph"><h2>实验记录本</h2><span><button id="btnCsv" class="mini">导出 CSV</button><button id="btnClear" class="mini quiet">清空</button></span></div>
+    <div class="tablewrap"><table id="logTable"><thead><tr><th>#</th><th>刺激</th><th>l/v</th><th>方位</th><th>操作</th><th>起飞</th><th>潜伏期</th><th>起飞时视角</th><th>距碰撞</th><th>电路指纹</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+
+<footer class="rig-foot">每一步都由真实编译的门级电路计算：沉默就是把那类神经元的输入位置成 0，光遗传是给巨型纤维接的一根输入线。数据来自 FlyWire Codex snapshot 783。神经元简化为阈值单元；1 步 = 5 ms 刺激时间；每个视觉神经元每一步有 25% 概率漏报，模拟噪声，所以同样的条件不一定每次都起飞（随机种子记在记录本里，可复现）。数据：FlyWire Consortium，CC BY 4.0。</footer>
+
+<script src="../compiler/flyone.js"></script>
+<script src="data.js"></script>
+<script src="rig.js"></script>
+</body>
+</html>

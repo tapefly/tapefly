@@ -11,7 +11,7 @@
    --------------------------------------------------------------------------- */
 import type { PublicClient } from "viem";
 import { xLayer } from "viem/chains";
-import { evalWord, type Netlist } from "./netlist";
+import type { Netlist } from "./netlist";
 import { netlistBytes, evalInputBytes } from "./tapeout";
 
 /** The one chain TapeFly uses. Everything on chain (tape-outs, lineage anchors,
@@ -26,13 +26,12 @@ export const FACTORY = "0x1f09daefa827f02cbb40967cc91b259763760761" as const;
 /** X Layer factory fee token. createCPU charges deployFee in BEM, not OKB. */
 export const BEM = "0x60e62efa9405d6873c5deabd4e6cc91c25363952" as const;
 export const NAND_ID = 0n;
-/** Processors offered as presets in the tape-out panel. Empty until the TapeFly processor exists on X Layer. */
-export const OFFICIAL_PROCESSORS: readonly { name: string; address: string }[] = [];
-/** Third-party factory deployment with the lowest observed X Layer NAND cost.
-    It is only for testing the public flow until the TapeFly processor is replaced. */
-export const TEST_PROCESSORS: readonly { name: string; address: string }[] = [
-  { name: "Sillu · external test", address: "0x99081e1D0CE916Cd5b2c53e769DFC3B000BFE9A4" }
+/** Processors offered as presets in the tape-out panel. */
+export const OFFICIAL_PROCESSORS: readonly { name: string; address: string }[] = [
+  { name: "TapeFly · public", address: "0x484f232CdDF96E57F40527D947cbB67eb99F5AB8" }
 ];
+/** Optional external processors for testing. TapeFly's public processor is the default. */
+export const TEST_PROCESSORS: readonly { name: string; address: string }[] = [];
 
 export const PROCESSOR_ABI = [
   { type: "function", name: "tapeout", stateMutability: "payable", inputs: [{ name: "nl", type: "bytes" }, { name: "nIn", type: "uint32" }, { name: "nOut", type: "uint32" }], outputs: [{ type: "uint256" }] },
@@ -69,6 +68,32 @@ export const BEM_ABI = [
 /** tapeout burns the caller's top-level NAND and LATCH count (TAP-02 §6): one NAND token per gate.
     (TAP-02's contract source burns exactly the records: a 1-gate tape-out burns 1 NAND.) */
 export const nandNeeded = (n: Netlist) => n.gates.length;
+
+/** Evaluate a circuit whose input width exceeds JavaScript's 32-bit words. */
+export function evalBits(n: Netlist, bits: readonly number[]): number {
+  const sig = new Uint8Array(2 + n.nIn + n.gates.length);
+  sig[1] = 1;
+  for (let i = 0; i < n.nIn; i++) sig[2 + i] = bits[i] ? 1 : 0;
+  const base = 2 + n.nIn;
+  for (let i = 0; i < n.gates.length; i++) {
+    const [a, b] = n.gates[i];
+    sig[base + i] = sig[a] & sig[b] ? 0 : 1;
+  }
+  let out = 0;
+  const first = sig.length - n.nOut;
+  for (let k = 0; k < n.nOut; k++) out |= sig[first + k] << k;
+  return out;
+}
+
+export function evalInputBytesFromBits(bits: readonly number[]): string {
+  let out = "0x";
+  for (let i = 0; i < bits.length; i += 8) {
+    let byte = 0;
+    for (let k = 0; k < 8 && i + k < bits.length; k++) byte |= (bits[i + k] ? 1 : 0) << k;
+    out += byte.toString(16).padStart(2, "0");
+  }
+  return out;
+}
 
 export interface ProcessorInfo {
   address: `0x${string}`;
@@ -130,22 +155,42 @@ export async function verifyCircuit(
 ): Promise<{ ok: boolean; reason: string; storedMatches: boolean | null }> {
   const stored = await tryRead(() => client.readContract({ address: processor, abi: PROCESSOR_ABI, functionName: "netlist", args: [id] }) as Promise<string>, null);
   const storedMatches = stored === null ? null : stored.toLowerCase() === netlistBytes(n).toLowerCase();
-  const total = 1 << n.nIn;
-  const BATCH = 256;
+  const exhaustive = n.nIn <= 20;
+  const total = exhaustive ? 1 << n.nIn : 2048;
+  let seed = 0x9e3779b9;
+  const rand = () => {
+    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+    return seed >>> 0;
+  };
+  const cases = Array.from({ length: total }, (_, index) => {
+    if (exhaustive) return Array.from({ length: n.nIn }, (_, bit) => (index >>> bit) & 1);
+    return Array.from({ length: n.nIn }, (_, bit) => bit < 32 ? (rand() >>> (bit % 32)) & 1 : (rand() & 1));
+  });
+  const BATCH = 64;
   for (let start = 0; start < total; start += BATCH) {
-    const words = Array.from({ length: Math.min(BATCH, total - start) }, (_, i) => start + i);
-    const res = await client.multicall({
+    const indices = Array.from({ length: Math.min(BATCH, total - start) }, (_, i) => start + i);
+    const readBatch = () => client.multicall({
       allowFailure: true,
-      contracts: words.map((w) => ({ address: processor, abi: PROCESSOR_ABI, functionName: "eval" as const, args: [id, evalInputBytes(w, n.nIn) as `0x${string}`] }))
+      contracts: indices.map((i) => ({ address: processor, abi: PROCESSOR_ABI, functionName: "eval" as const, args: [id, evalInputBytesFromBits(cases[i]) as `0x${string}`] }))
     });
-    for (let i = 0; i < words.length; i++) {
-      const r = res[i];
-      if (r.status !== "success") return { ok: false, reason: `eval failed on word ${words[i]}: ${String(r.error).split("\n")[0]}`, storedMatches };
-      const chain = decodeAnswer(r.result as string, n.nOut);
-      const mine = evalWord(n, words[i]);
-      if (chain !== mine) return { ok: false, reason: `word ${words[i]}: the chain says ${chain}, the brain says ${mine}`, storedMatches };
+    let res: Awaited<ReturnType<typeof readBatch>> | null = null;
+    for (let attempt = 0; attempt < 3 && !res; attempt++) {
+      try {
+        res = await readBatch();
+      } catch (error) {
+        if (attempt === 2) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+      }
     }
-    progress(start + words.length, total);
+    if (!res) return { ok: false, reason: `eval batch ${start} did not return`, storedMatches };
+    for (let i = 0; i < indices.length; i++) {
+      const r = res[i];
+      if (r.status !== "success") return { ok: false, reason: `eval failed on sample ${indices[i]}: ${String(r.error).split("\n")[0]}`, storedMatches };
+      const chain = decodeAnswer(r.result as string, n.nOut);
+      const mine = evalBits(n, cases[indices[i]]);
+      if (chain !== mine) return { ok: false, reason: `sample ${indices[i]}: the chain says ${chain}, the brain says ${mine}`, storedMatches };
+    }
+    progress(start + indices.length, total);
   }
-  return { ok: true, reason: `all ${total} answers identical`, storedMatches };
+  return { ok: true, reason: `${total} ${exhaustive ? "exhaustive" : "sampled"} answers identical`, storedMatches };
 }

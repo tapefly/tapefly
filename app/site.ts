@@ -15,9 +15,9 @@ export const SITE_DESCRIPTION =
 
 /** Public product pages first, then the developer pages linked from the footer and navigation. */
 export const ROUTES = [
-  "/", "/workshop", "/workshop/gallery",
+  "/", "/workshop", "/workshop/gallery", "/research",
   "/brawl", "/evo", "/forage", "/vs", "/board", "/build", "/lab", "/play",
-  "/tapeout", "/docs", "/docs/workshop", "/proof", "/verify", "/lineage", "/calibrate", "/agents",
+  "/tapeout", "/claims", "/docs", "/docs/workshop", "/proof", "/verify", "/lineage", "/calibrate", "/agents",
   "/privacy", "/terms", "/support", "/changelog",
 ];
 

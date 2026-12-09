@@ -1,0 +1,46 @@
+{
+  "dataset": "FlyWire FAFB",
+  "snapshot": "783",
+  "baseUrl": "https://storage.googleapis.com/flywire-data/codex/data/fafb/783/",
+  "sources": {
+    "connections.csv.gz": {
+      "bytes": 50289304,
+      "sha256": "d49dd692e59e153aa3c83f5257bfc0eff51247b86d7bb183386c6d1622c70fc9"
+    },
+    "consolidated_cell_types.csv.gz": {
+      "bytes": 901707,
+      "sha256": "8aba246d71dc40361677493629972ce3883048c3d02010adc42bda22962a1a2d"
+    },
+    "coordinates.csv.gz": {
+      "bytes": 5314546,
+      "sha256": "14337121f451f98c2576cee72c24409ada5aaf7948b7c7ca8de9040296840e05"
+    }
+  },
+  "selection": {
+    "giantFiberType": "DNp01",
+    "giantFibers": 2,
+    "inputsPerGiantFiber": 16,
+    "sensoryInputs": 32,
+    "minSynapses": 5,
+    "strongestLoomingInputsPerGiantFiber": 12,
+    "strongestInhibitoryInputsPerGiantFiber": 4
+  },
+  "circuit": {
+    "nandGates": 370,
+    "removedUnusedGates": 33,
+    "tapeoutGates": 337,
+    "logicDepth": 40,
+    "inputBits": 35,
+    "outputs": 2,
+    "equivalenceVectors": 96000,
+    "tapeoutReorderingVectors": 100000,
+    "processor": "0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322",
+    "transistors": "0x797c9Fa39723b0Aa7eD95C82163c258547D68E50",
+    "circuitId": 1,
+    "bytes": 2359,
+    "bytesSha256": "7478c7e0aaa3492cc84f957871f4c2ed8a9e55ea57029e37244cba9474e56106",
+    "tapeoutTx": "0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017",
+    "verifiedAnswers": 2048,
+    "verifiedStoredBytes": true
+  }
+}

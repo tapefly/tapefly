@@ -19,6 +19,8 @@ function normalize(input: unknown): WSave | null {
     }
   }
   const best: WSave["best"] = {};
+  const clears: WSave["clears"] = {};
+  const fails: WSave["fails"] = {};
   for (const [level, value] of Object.entries(raw.best)) {
     if (!value || typeof value !== "object") continue;
     const v = value as { cost?: unknown; gates?: unknown; seconds?: unknown };
@@ -26,7 +28,17 @@ function normalize(input: unknown): WSave | null {
       best[level] = { cost: v.cost as number, gates: v.gates as number, seconds: v.seconds as number };
     }
   }
-  return { designs, best, sound: raw.sound !== false };
+  if (raw.clears && typeof raw.clears === "object") {
+    for (const [level, value] of Object.entries(raw.clears)) {
+      if (typeof value === "number" && Number.isFinite(value) && value > 0) clears[level] = value;
+    }
+  }
+  if (raw.fails && typeof raw.fails === "object") {
+    for (const [level, value] of Object.entries(raw.fails)) {
+      if (typeof value === "number" && Number.isFinite(value) && value >= 0) fails[level] = Math.floor(value);
+    }
+  }
+  return { designs, best, clears, fails, sound: raw.sound !== false };
 }
 
 export default function SaveTools({ save, update, t }: {

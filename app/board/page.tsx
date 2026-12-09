@@ -4,6 +4,7 @@ import { loadBoard, boardThrough } from "@/sim/board";
 import { addDays } from "@/sim/lineage";
 import { seasonOf, seasonDates, trophies, type SeasonLedger } from "@/sim/seasons";
 import seasonsFile from "@/challengers/seasons.json";
+import config from "@/config/tapeout.json";
 import { getLang, serverT } from "../i18n/server";
 
 const HOUSE_ZH: Record<string, [string, string]> = {
@@ -53,8 +54,8 @@ export default async function BoardPage() {
             </p>
           </div>
           <p className="prize-state">
-            {t(<><b>即将开始。</b>官方大脑已经在 X Layer 上流片为 Circuit #2，并完成全量核对；第一季竞技场开赛后开始发放冠军电路。</>,
-               <><b>Opening soon.</b> The official brain is live on X Layer as Circuit #2 and fully verified; champion circuits begin with the first arena season.</>)}{" "}
+            {t(<><b>即将开始。</b>官方大脑已经在 TapeFly 公共处理器上流片为 X Layer Circuit #{String(config.circuitId)}，并完成全量核对；第一季竞技场开赛后开始发放冠军电路。</>,
+               <><b>Opening soon.</b> The official brain is live on X Layer as TapeFly public processor Circuit #{String(config.circuitId)} and fully verified; champion circuits begin with the first arena season.</>)}{" "}
             <Link className="link" href="/tapeout">{t("看进度", "Status")}</Link>
           </p>
         </section>

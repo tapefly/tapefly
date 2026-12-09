@@ -30,8 +30,8 @@ test("the public proof config names the verified X Layer circuit", () => {
   assert.equal(config.status, "live");
   assert.equal(config.chain, "xlayer");
   assert.equal(config.chainId, 196);
-  assert.equal(config.processor, "0x99081e1D0CE916Cd5b2c53e769DFC3B000BFE9A4");
-  assert.equal(config.circuitId, 2);
-  assert.equal(config.txHash, "0xa7ad0fd9b85e3290fbfe7d78dfba5c0ccc177d1723b3a9f6f18a1a87c937d5cd");
-  assert.equal(config.tapedOutAt, "2026-11-14");
+  assert.equal(config.processor, "0x484f232CdDF96E57F40527D947cbB67eb99F5AB8");
+  assert.equal(config.circuitId, 1);
+  assert.equal(config.txHash, "0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a");
+  assert.equal(config.tapedOutAt, "2026-11-19");
 });

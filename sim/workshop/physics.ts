@@ -19,6 +19,7 @@ import { brainTick, emptyBrain, gateOrder, type BrainState } from "./brain";
 
 export const DT = 1 / 60;
 const R = 0.42; // radius of every part and cube
+export { R as PART_R };
 const DRAG_F = 1.6, DRAG_S = 7, DRAG_W = 4.5;
 const CUBE_DRAG = 3.2;
 /** a stacked cube holds until hit this hard (a light fly bounces off the tower; a heavy one breaks in) */
@@ -76,6 +77,8 @@ export interface World {
   ateAt: number;
   /** tick the level's goal was first met, −1 before (for goals that must then be held) */
   doneAt: number;
+  /** run-mode loot effects; never set for workshop levels */
+  mods?: WorldMods;
   events: { t: number; kind: "hit" | "break" | "eat" | "caught" | "knock" | "smash"; x: number; y: number; power: number; part?: PartKind }[];
 }
 
@@ -126,10 +129,31 @@ function segHitsRect(x0: number, y0: number, x1: number, y1: number, r: Rect) {
 
 const EYE_RANGE = 30, EYE_HALF = (62 * Math.PI) / 180;
 const HAIR_RANGE = 4.5, HAIR_HALF = (70 * Math.PI) / 180;
+export { EYE_RANGE, EYE_HALF, HAIR_RANGE, HAIR_HALF };
 const ANT_LEN = 1.9;
 const NOSE_HALF = (30 * Math.PI) / 180;
 const TASTE_TICKS = 15;
 export const CLOCK_HALF = 6; // ticks on, then ticks off (5 beats a second)
+
+/* ── run-mode modifiers ───────────────────────────────────────────────────────
+    Optional per-world tweaks used by the PvE expedition (loot effects). A
+    workshop world never sets `mods`, so every default below is exactly the
+    behaviour the campaign levels have always had. Everything stays fixed-step
+    and deterministic. */
+export interface WorldMods {
+  /** multiply every wing's thrust (0 disables; default 1) */
+  thrustMul?: number;
+  /** constant torque applied every tick (eccentric ballast) */
+  constTorque?: number;
+  /** pinball bumper: walls never break parts and bounce at 120% */
+  bounce?: boolean;
+  eyeRange?: number;
+  eyeHalf?: number;
+  hairRange?: number;
+  hairHalf?: number;
+  /** run mode: the nose carries the switch/overheat signal instead of the nest */
+  switchActive?: boolean;
+}
 
 function facing(w: World, p: BodyPart) {
   const [dx, dy] = DIRS[p.dir];
@@ -157,13 +181,15 @@ export function sense(w: World, p: BodyPart): boolean {
     return S.walls.some((r) => segHitsRect(px, py, ex, ey, r));
   }
   if (spec.sense === "nest") {
+    // in run mode the nose reads the room switch / boss overheat bit
+    if (w.mods) return !!w.mods.switchActive;
     const n = S.nest;
     return !!n && inCone(w.x, w.y, fx, fy, n.x, n.y, 200, NOSE_HALF) && !S.walls.some((r) => segHitsRect(px, py, n.x, n.y, r));
   }
-  if (spec.sense === "spider") return S.spiders.some((s) => inCone(px, py, fx, fy, s.x, s.y, HAIR_RANGE, HAIR_HALF));
+  if (spec.sense === "spider") return S.spiders.some((s) => inCone(px, py, fx, fy, s.x, s.y, w.mods?.hairRange ?? HAIR_RANGE, w.mods?.hairHalf ?? HAIR_HALF));
   if (spec.sense === "sugar") {
     // eyes judge direction from the body's centre (no parallax at close range), line of sight from the eye
-    const seen = (tx: number, ty: number) => inCone(w.x, w.y, fx, fy, tx, ty, EYE_RANGE, EYE_HALF) && !S.walls.some((r) => segHitsRect(px, py, tx, ty, r));
+    const seen = (tx: number, ty: number) => inCone(w.x, w.y, fx, fy, tx, ty, w.mods?.eyeRange ?? EYE_RANGE, w.mods?.eyeHalf ?? EYE_HALF) && !S.walls.some((r) => segHitsRect(px, py, tx, ty, r));
     return S.sugar.some((s, i) => !w.eaten[i] && seen(s.x, s.y)) || w.cubes.some((c) => !c.knocked && seen(c.x, c.y));
   }
   return false;
@@ -227,17 +253,19 @@ export function step(w: World): void {
   // forces
   let fx = 0, fy = 0, tq = 0;
   const [ffx, ffy] = rot(w.a, 0, -1);
+  const thrustMul = w.mods?.thrustMul ?? 1;
   for (const p of w.parts) {
     if (!isWing(p.kind)) continue;
     const pw = on.get(p.id) ?? false;
     p.on = pw;
     if (!pw) continue;
-    const T = PARTS[p.kind].thrust!;
+    const T = PARTS[p.kind].thrust! * thrustMul;
     const Fx = ffx * T, Fy = ffy * T;
     const [rx, ry] = rot(w.a, p.lx, p.ly);
     fx += Fx; fy += Fy;
     tq += rx * Fy - ry * Fx;
   }
+  if (w.mods?.constTorque) tq += w.mods.constTorque;
   w.vx += (fx / w.mass) * DT;
   w.vy += (fy / w.mass) * DT;
   w.w += (tq / w.inertia) * DT;
@@ -269,12 +297,12 @@ export function step(w: World): void {
       const vn = vpx * c.nx + vpy * c.ny;
       if (vn >= 0) continue;
       const rn = rx * c.ny - ry * c.nx;
-      const j = (-(1 + 0.25) * vn) / (1 / w.mass + (rn * rn) / w.inertia);
+      const j = (-(1 + (w.mods?.bounce ? 1.2 : 0.25)) * vn) / (1 / w.mass + (rn * rn) / w.inertia);
       w.vx += (j * c.nx) / w.mass;
       w.vy += (j * c.ny) / w.mass;
       w.w += (rn * j) / w.inertia;
       if (j > 1.5) w.events.push({ t: w.t, kind: "hit", x: px - c.nx * R, y: py - c.ny * R, power: j, part: p.kind });
-      if (j > PARTS[p.kind].hp && w.parts.length > 1) { breakOff(w, p, j); break; }
+      if (!(w.mods?.bounce) && j > PARTS[p.kind].hp && w.parts.length > 1) { breakOff(w, p, j); break; }
     }
   }
 

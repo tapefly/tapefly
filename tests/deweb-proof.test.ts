@@ -21,7 +21,7 @@ test("the DeWEB proof page separates the Workshop proof from the live official c
   assert.match(html, /3da820cc456b3757eefec1e8727286e42f1e448251507635baef6dd069ca52ff/);
   assert.match(html, /128/);
   assert.match(html, /161 B/);
-  assert.match(html, /官方 Circuit #2 已在 X Layer 上链/);
+  assert.match(html, /官方电路已在 TapeFly 公共处理器上链/);
   assert.match(html, /这份工坊证明页面自身尚未绑定 processor/);
   assert.match(html, /没有发送 X Layer 交易/);
 });
