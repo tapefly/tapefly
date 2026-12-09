@@ -48,7 +48,7 @@ tested, compared, recombined and owned.
 | --- | --- |
 | Official brain | `FFW-NAND/1`, 50 NAND gates, depth 9 |
 | Circuit | X Layer Circuit `#2` |
-| Processor | External Sillu test processor |
+| Processor | TapeFly public processor |
 | Netlist | 350 bytes, on-chain bytes match source |
 | Behavior | 4,096 / 4,096 answers verified |
 | Quality | 160 tests, green CI and CodeQL |
@@ -81,7 +81,7 @@ No betting, yield promise or pay-to-win mechanic is required.
 
 TapeFly already runs the verified loop on X Layer:
 
-1. Official brain taped out as X Layer Circuit #2.
+1. Official brain taped out on X Layer on TapeFly's public processor.
 2. All 4,096 decisions verified on chain.
 3. The same agent API is live.
 4. The next step is public X Layer block data as the daily world seed.

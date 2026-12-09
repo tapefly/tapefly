@@ -184,7 +184,7 @@ TapeFly's official brain on X Layer:
   "profile": "FLY-12x3/1",
   "nIn": 12,
   "nOut": 3,
-  "circuit": { "chainId": 196, "processor": "0x99081e1D0CE916Cd5b2c53e769DFC3B000BFE9A4", "id": "2" },
+  "circuit": { "chainId": 196, "processor": "0x484f232CdDF96E57F40527D947cbB67eb99F5AB8", "id": "1" },
   "bytesSha256": "a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd",
   "tableSha256": "94ec2e39868755edaf065796cc849830e4551c65a9af816a09ea906172bde3cd",
   "gates": 50, "latches": 0, "depth": 9,

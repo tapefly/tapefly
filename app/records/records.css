@@ -1,0 +1,43 @@
+/* Public player records (/records). Reuses the site's dark palette. */
+.records { max-width: 1080px; padding-block: 56px; }
+
+.rec-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 22px 0 18px;
+}
+.rec-totals > div {
+  background: #17131c;
+  border: 1px solid var(--run-wire, #332b3d);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.rec-totals small { display: block; color: var(--run-fog, #9a92a8); font-size: 11px; letter-spacing: .04em; }
+.rec-totals b { font-size: 24px; font-variant-numeric: tabular-nums; }
+
+.rec-lookup { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 6px; }
+.rec-lookup input {
+  flex: 1 1 320px;
+  min-width: 0;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #120f17;
+  color: var(--run-chalk, #f2eee9);
+  border: 1px solid var(--run-wire, #332b3d);
+}
+
+.rec-h2 { margin: 26px 0 10px; font-size: 18px; }
+.rec-hint { color: var(--run-fog, #9a92a8); font-size: 12px; margin: 12px 0 0; }
+
+.rec-table-wrap { overflow-x: auto; border: 1px solid var(--run-wire, #332b3d); border-radius: 12px; }
+.rec-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 720px; }
+.rec-table th, .rec-table td { padding: 8px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid rgba(255,255,255,.06); }
+.rec-table th { font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--run-fog, #9a92a8); background: #17131c; }
+.rec-table tr:last-child td { border-bottom: 0; }
+.rec-table a { color: var(--run-agar, #f2b64b); }
+.rec-table .win { color: #a3e36a; font-weight: 700; }
+.rec-table .loss { color: #ff8a95; }
+.rec-table .muted, .muted { color: var(--run-fog, #9a92a8); }

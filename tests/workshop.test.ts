@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { WLEVELS } from "../sim/workshop/levels";
+import { WLEVELS, workshopLevelUnlocked } from "../sim/workshop/levels";
 import { WSOLUTIONS } from "../sim/workshop/solutions";
 import { gradeDesign, runSetup } from "../sim/workshop/game";
 import { compileWiring } from "../sim/workshop/compile";
@@ -16,6 +16,18 @@ import { sealManifest, sealWorkshopBrain, SEAL_MAX_INPUTS } from "../sim/worksho
 
 const LEVELS = WLEVELS.filter((l) => l.goal.kind !== "free");
 const ok = (g: ReturnType<typeof gradeDesign>) => g.cleared && g.problems.length === 0;
+
+test("chapter 1 is fully open, while later chapters expose only their opener", () => {
+  const completed = {};
+  for (const chapter of [1, 2, 3]) {
+    const levels = WLEVELS.filter((level) => level.chapter === chapter);
+    assert.equal(workshopLevelUnlocked(levels[0], completed), true);
+    for (const level of levels.slice(1)) {
+      assert.equal(workshopLevelUnlocked(level, completed), chapter === 1, level.id);
+    }
+    assert.equal(workshopLevelUnlocked(levels[1], { [levels[1].id]: true }), true, `${levels[1].id} replay`);
+  }
+});
 
 test("every workshop level: the reference design clears it within the rules", () => {
   for (const l of LEVELS) {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
-import { configuredClaimContract } from "@/sim/circuit-claims";
+import { configuredClaimContract, passport721SoldOut } from "@/sim/circuit-claims";
 import { useLang } from "./i18n/client";
 import { track } from "./lib/telemetry";
 
@@ -21,7 +21,7 @@ const COPY = {
       "两套真实电路同场试飞。方案 A 只有 28 个门，却省掉了威胁抑制；方案 B 用更完整的接线先触发记忆，再绕开蜘蛛。",
       "Two real circuits fly the same dish. Plan A saves gates but omits threat suppression. Plan B carries more wiring, opens its memory switch, then routes around the spider.",
     ],
-    reward: ["实际通关后可领取「工坊电路拓片」", "Clear the real level to claim a Workshop circuit receipt"],
+    reward: ["累计通关 3 关后可领取统一 ERC-721 Genesis Passport", "Clear three Workshop levels to claim the unified ERC-721 Genesis Passport"],
     href: "/workshop",
     cta: ["进入工坊实际通关", "Play the real level"],
     options: [
@@ -36,7 +36,7 @@ const COPY = {
       "两套战术大脑在同一盘里自动开打。红方先抢中央糖，蓝方放弃危险区域，先去边路，再把对手引向蜘蛛。",
       "Two tactical brains fight automatically in one dish. Red takes the centre sugar first. Blue yields the danger zone, farms the edge and steers its rival toward the spider.",
     ],
-    reward: ["Brawl 累计赢 3 场后即可领取「每日对战电路」", "Win three Brawl fights to claim a Brawl circuit receipt"],
+    reward: ["Brawl 单局赢 3 场后可领取统一 ERC-721 Genesis Passport", "Win three fights in one Brawl run to claim the unified ERC-721 Genesis Passport"],
     href: "/brawl",
     cta: ["进入 Brawl 实际对战", "Play the real Brawl"],
     options: [
@@ -53,7 +53,8 @@ export default function HomePlayModes() {
   const [runId, setRunId] = useState(0);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
-  const claimsLive = !!configuredClaimContract();
+  const soldOut = passport721SoldOut();
+  const claimsLive = !!configuredClaimContract() && !soldOut;
   const active = COPY[mode];
 
   useEffect(() => {
@@ -99,15 +100,15 @@ export default function HomePlayModes() {
           <div className="home-mode-claim-callout">
             <span className="home-mode-claim-mark">NFT</span>
             <div>
-              <b>{t("两个游戏都能领纪念电路 NFT", "Both games unlock a commemorative circuit NFT")}</b>
+              <b>{t("两个游戏都通向同一个 6,666 枚 ERC-721 收藏", "Both games unlock the same 6,666-token ERC-721 collection")}</b>
               <small>
                 {t(
-                  "通关工坊 3 关或累计赢下 3 场 Brawl 后，服务器重算结果，再到 X Layer 领取。",
-                  "Clear three Workshop levels or win three Brawl fights, then claim the verified circuit on X Layer.",
+                  "累计通关工坊 3 关，或在同一局 Brawl 赢 3 场后，服务器重算结果，再到 X Layer 领取。每个钱包限领一枚，Passport 可转让；未来官方 token 空投会覆盖持有人。它不是可执行 Circuit NFT。",
+                  "Clear three Workshop levels, or win three fights in one Brawl run. The server recomputes the result before you claim on X Layer. One Passport per wallet, transferable, and future official token airdrops include holders. It is not an executable Circuit NFT.",
                 )}
               </small>
             </div>
-            <em>{claimsLive ? t("领取已开放", "Claims live") : t("合约部署后开放", "Opens after deployment")}</em>
+            <em>{soldOut ? t("首轮已全部领取", "First collection minted out") : claimsLive ? t("领取已开放", "Claims live") : t("合约部署后开放", "Opens after deployment")}</em>
           </div>
         </div>
         <div className="home-mode-tabs" role="tablist" aria-label={t("选择玩法", "Choose a mode")}>
@@ -191,7 +192,7 @@ export default function HomePlayModes() {
             <span className="reward-mark">NFT</span>
             <div>
               <b>{t(active.reward[0], active.reward[1])}</b>
-              <small>{claimsLive ? t("X Layer 纪念凭证 · 服务器重算结果后签发", "X Layer commemorative receipt · signed after server recomputation") : t("领取流程已经接好；主网合约部署后开放", "Claim flow is wired; opens when the X Layer contract is deployed")}</small>
+              <small>{soldOut ? t("首轮 6,666 枚已全部领取；真实电路仍可继续从 TapeOut 流片", "All 6,666 first-edition Passports are claimed; real circuits can still be taped out on TapeOut") : claimsLive ? t("X Layer ERC-721 Genesis Passport · 统一收藏、可转让，未来空投覆盖持有人", "X Layer ERC-721 Genesis Passport · one transferable collection with future holder airdrops") : t("领取流程已经接好；ERC-721 主网合约部署后开放。真实电路仍走 TapeOut 流片", "Claim flow is wired; opens when the ERC-721 contract is deployed. Real circuits still go through TapeOut")}</small>
             </div>
           </div>
 
@@ -208,7 +209,8 @@ export default function HomePlayModes() {
 
           {finished && (
             <div className="home-mode-after">
-              <Link href={active.href}>{t("去实际玩一局，完成验证后领取纪念电路", "Play the real game and claim after verification")}</Link>
+              <Link href={active.href}>{t("去实际玩一局，完成验证后领取 Genesis Passport", "Play the real game and claim a Genesis Passport after verification")}</Link>
+              <Link href="/tapeout">{t("想拥有可执行电路？去 TapeOut 流片 ↗", "Want an executable circuit? Tape out on TapeOut ↗")}</Link>
               <a
                 href="https://web3.okx.com/xlayer/hackathon-voting"
                 target="_blank"

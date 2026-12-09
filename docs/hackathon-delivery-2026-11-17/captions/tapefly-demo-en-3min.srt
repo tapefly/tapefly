@@ -20,7 +20,7 @@ The editor sits on top of a real compiler. Your wiring becomes TapeOut-compatibl
 
 6
 00:01:28,501 --> 00:01:47,700
-The official fifty-gate brain is live on X Layer as Circuit number two. Its three hundred fifty bytes are stored on chain through an external TapeOut test processor. Anyone can call the free read-only eval function and compare every answer. You do not need to trust our dashboard. You can verify the circuit yourself.
+The official fifty-gate brain is live on X Layer through TapeFly's public processor. Its three hundred fifty bytes are stored on chain. Anyone can call the free read-only eval function and compare every answer. You do not need to trust our dashboard. You can verify the circuit yourself.
 
 7
 00:01:48,500 --> 00:02:06,875

@@ -18,7 +18,7 @@ contract TapeFlyCircuitClaimsTest {
 
     function setUp() public {
         signer = vm.addr(SIGNER_KEY);
-        claims = new TapeFlyCircuitClaims("https://tapefly.xyz/api/v1/claims/token/", signer);
+        claims = new TapeFlyCircuitClaims(signer);
     }
 
     function testClaimAndUniqueToken() public {
@@ -46,6 +46,36 @@ contract TapeFlyCircuitClaimsTest {
         vm.prank(recipient);
         (bool ok, ) = address(claims).call(abi.encodeCall(claims.claim, (claimData, signature)));
         _assertTrue(!ok);
+    }
+
+    function testPassportIsNonTransferable() public {
+        address recipient = address(0xBEEF);
+        TapeFlyCircuitClaims.CircuitClaim memory claimData = _claim(recipient, 1);
+        bytes memory signature = _sign(claimData);
+        uint256 tokenId = claims.tokenIdFor(claimData);
+
+        vm.prank(recipient);
+        claims.claim(claimData, signature);
+
+        vm.prank(recipient);
+        (bool ok, ) = address(claims).call(
+            abi.encodeCall(claims.safeTransferFrom, (recipient, address(0xB0B), tokenId, 1, ""))
+        );
+        _assertTrue(!ok);
+        _assertTrue(claims.locked(tokenId));
+    }
+
+    function testMetadataIsOnchain() public {
+        address recipient = address(0xBEEF);
+        TapeFlyCircuitClaims.CircuitClaim memory claimData = _claim(recipient, 1);
+        bytes memory signature = _sign(claimData);
+        uint256 tokenId = claims.tokenIdFor(claimData);
+
+        vm.prank(recipient);
+        claims.claim(claimData, signature);
+
+        string memory metadata = claims.uri(tokenId);
+        _assertTrue(bytes(metadata).length > 100);
     }
 
     function testRejectsWrongRecipient() public {

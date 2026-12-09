@@ -24,7 +24,7 @@ TapeFly is founded by Richard, a previous second-prize winner in an X Layer hack
 
 TapeFly is already live at tapefly.xyz with a Chinese-first bilingual interface. Players can watch a deterministic daily fly world, adjust instincts, write rules, compile a NAND brain, challenge friends and compare results on a weekly season board.
 
-Our official brain uses 50 NAND gates with 12 inputs and 3 outputs. It is live on X Layer as Circuit #2 on the external Sillu test processor. The on-chain netlist exactly matches the committed 350-byte source, and TapeOut's free read-only eval function returns the same output as the local simulation for all 4,096 possible inputs.
+Our official brain uses 50 NAND gates with 12 inputs and 3 outputs. It is live on X Layer on TapeFly's public processor. The on-chain netlist exactly matches the committed 350-byte source, and TapeOut's free read-only eval function returns the same output as the local simulation for all 4,096 possible inputs.
 
 The source is MIT licensed, with 160/160 tests passing and both GitHub CI and CodeQL green. The production dependency audit reports zero advisories. We want verification to be part of the product experience: players can see why a character made a decision, developers can rerun the complete test suite, and anyone can verify the deployed circuit through a public RPC.
 
@@ -40,7 +40,7 @@ TapeFly 由 Richard 创立。Richard 曾在 X Layer 黑客松获得二等奖，�
 
 TapeFly 已经上线，网址是 tapefly.xyz。官网使用中文优先的双语界面：玩家可以观看每天固定的果蝇世界，调整本能、编写规则、编译自己的 NAND 大脑、和朋友对战，并查看每周赛季排行榜。
 
-我们的官方大脑由 50 个 NAND 门组成，输入为 12 位、输出为 3 位。它已经在 X Layer 上流片为 Circuit #2，使用外部 Sillu 测试处理器。链上保存的网表与仓库提交的 350 字节完全一致，TapeOut 免费的 eval 只读调用在全部 4,096 种可能输入上都返回了与本地模拟相同的结果。
+我们的官方大脑由 50 个 NAND 门组成，输入为 12 位、输出为 3 位。它已经在 X Layer 的 TapeFly 公共处理器上完成流片。链上保存的网表与仓库提交的 350 字节完全一致，TapeOut 免费的 eval 只读调用在全部 4,096 种可能输入上都返回了与本地模拟相同的结果。
 
 项目采用 MIT 开源许可，当前测试为 160/160 通过，GitHub CI 与 CodeQL 均通过，生产依赖审计为 0 个漏洞。我们希望验证不只停留在技术演示：玩家能够看到角色为什么做出某个决定，开发者能够重新运行全部检查，任何人都能连接 RPC 自行验证链上电路。
 
@@ -56,7 +56,7 @@ Today, on-chain AI agents and game characters are still mostly black boxes: user
 
 We begin with a fruit fly. Six senses — food, threat, light, novelty, hunger and the previous move — become a 12-bit input. A 50-gate NAND circuit returns a move and an escape reflex. The day is deterministic: the same date produces the same world, transcript and hash on every machine. Because there are exactly 4,096 possible inputs, anyone can verify the complete truth table.
 
-The official brain is already live on X Layer as Circuit #2. The on-chain netlist matches the public 350-byte source, and all 4,096 free read-only eval results matched the local simulation. The product is live, the source is MIT licensed, and the repository has 160 passing tests, green CI and CodeQL, and zero npm audit advisories.
+The official brain is already live on X Layer on TapeFly's public processor. The on-chain netlist matches the public 350-byte source, and all 4,096 free read-only eval results matched the local simulation. The product is live, the source is MIT licensed, and the repository has 160 passing tests, green CI and CodeQL, and zero npm audit advisories.
 
 The player experience is deliberately simple. A player flips four instincts or writes readable rules; TapeFly compiles them into NAND gates, checks every possible input and turns the result into a character that can be replayed, shared and challenged. Players can watch a day, build a brain, race a friend, compare results on a weekly season board and optionally tape out a circuit they own. Play and verification remain free. There is no betting, yield promise or pay-to-win mechanic.
 
@@ -74,7 +74,7 @@ TapeFly 是一个建立在 TapeOut 上、能够完整复盘角色行为的游戏
 
 我们从果蝇开始。食物、危险、光线、新奇度、饥饿和上一步行为这六种感觉组成 12 位输入；一个 50 门的 NAND 电路返回移动方向和逃逸反射。每天的世界完全确定：同一个日期，在任何机器上都会得到同一个培养皿、同一份行动记录和同一个哈希。输入空间只有 4,096 种情况，因此玩家和评审不需要抽查几个样本，可以直接检查完整真值表。
 
-官方大脑已经在 X Layer 上流片为 Circuit #2。链上保存的 350 字节网表与公开源码完全一致，全部 4,096 次免费 eval 只读调用也与本地模拟逐一相同。产品已经上线，源码采用 MIT 许可，仓库当前通过 160 项测试，CI 和 CodeQL 均为绿色，生产依赖审计为 0 个漏洞。
+官方大脑已经在 X Layer 的 TapeFly 公共处理器上完成流片。链上保存的 350 字节网表与公开源码完全一致，全部 4,096 次免费 eval 只读调用也与本地模拟逐一相同。产品已经上线，源码采用 MIT 许可，仓库当前通过 160 项测试，CI 和 CodeQL 均为绿色，生产依赖审计为 0 个漏洞。
 
 玩家入口保持简单。玩家不需要学习芯片设计，只要拨动四个本能开关，或者写几行能够看懂的规则。TapeFly 会把规则编译成 NAND 门，在全部输入上自动检查，再把它变成一只有名字、能重放、能分享、能对战的果蝇。玩家可以观察每天的世界、设计大脑、挑战朋友、参加每周赛季，并选择用自己的钱包把大脑流片成一颗真正拥有的电路 NFT。游戏和验证保持免费，不做下注、不承诺收益、不设置付费获胜。
 
@@ -88,9 +88,9 @@ TapeFly 是一个建立在 TapeOut 上、能够完整复盘角色行为的游戏
 Use only if the form has a strict character limit.
 
 ```text
-TapeFly 由 Richard 创立，Richard 曾在 X Layer 黑客松获得二等奖。TapeFly 把 NAND 电路变成可玩果蝇。官方大脑只有 50 个 NAND 门、12 位输入和 3 位输出，全部 4,096 种决策都可以在 TapeOut 上免费复算。官方大脑已在 X Layer 上流片为 Circuit #2，链上网表、350 字节源文件和全部答案均已验证一致。玩家可以免费观察、设计、对战和参加赛季，再选择是否把大脑流片成自己拥有的电路。
+TapeFly 由 Richard 创立，Richard 曾在 X Layer 黑客松获得二等奖。TapeFly 把 NAND 电路变成可玩果蝇。官方大脑只有 50 个 NAND 门、12 位输入和 3 位输出，全部 4,096 种决策都可以在 TapeOut 上免费复算。官方大脑已在 X Layer 的 TapeFly 公共处理器上完成流片，链上网表、350 字节源文件和全部答案均已验证一致。玩家可以免费观察、设计、对战和参加赛季，再选择是否把大脑流片成自己拥有的电路。
 
-TapeFly is a playable fruit fly whose entire decision layer is a 50-gate NAND circuit, founded by Richard after his previous X Layer hackathon second-prize win. All 4,096 possible decisions can be verified. The official brain is live on X Layer as Circuit #2 with matching bytes and complete eval results. Players can watch, build, race and join weekly seasons for free, then optionally own their circuit.
+TapeFly is a playable fruit fly whose entire decision layer is a 50-gate NAND circuit, founded by Richard after his previous X Layer hackathon second-prize win. All 4,096 possible decisions can be verified. The official brain is live on X Layer on TapeFly's public processor with matching bytes and complete eval results. Players can watch, build, race and join weekly seasons for free, then optionally own their circuit.
 
 TapeOut provides permanent recomputable hardware; TapeFly provides the consumer game, compiler and proof experience. The verified loop is already live on X Layer. Next, TapeFly will use public X Layer block data, an open agent API and one free arena for human- and AI-designed brains.
 ```
@@ -107,11 +107,11 @@ https://github.com/tapefly
 Live product:
 https://tapefly.xyz
 
-Circuit #2 proof:
+X Layer circuit proof:
 https://tapefly.xyz/tapeout
 
 Transaction:
-https://www.oklink.com/xlayer/tx/0xa7ad0fd9b85e3290fbfe7d78dfba5c0ccc177d1723b3a9f6f18a1a87c937d5cd
+https://www.oklink.com/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a
 
 Release:
 https://github.com/tapefly/tapefly/releases/tag/v0.1.0
@@ -123,5 +123,5 @@ https://github.com/tapefly/tapefly/releases/tag/v0.1.0
 - Confirm whether the team has two people.
 - The final demo is two minutes fifty seconds with English narration and captions.
 - Verify the hosted video opens without permission and remains below three minutes.
-- Keep all X Layer claims tied to Circuit #2, the Sillu external test processor,
-  the transaction above and the completed `4,096 / 4,096` verification.
+- Keep all X Layer claims tied to the TapeFly public processor, the transaction
+  above and the completed `4,096 / 4,096` verification.

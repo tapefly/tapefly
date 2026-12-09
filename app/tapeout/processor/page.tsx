@@ -4,7 +4,7 @@ import config from "@/config/tapeout.json";
 
 export const metadata = { title: "TapeFly 处理器 / The TapeFly processor — TapeFly", robots: { index: false } };
 
-export default async function ProcessorPage({ searchParams }: { searchParams: Promise<{ replace?: string }> }) {
+export default async function ProcessorPage({ searchParams }: { searchParams: Promise<{ replace?: string; preset?: string }> }) {
   const params = await searchParams;
   const deployed = params.replace !== "1" && config.tapeflyProcessor && config.tapeflyTransistors && config.tapeflyProcessorTx
     ? {
@@ -19,7 +19,7 @@ export default async function ProcessorPage({ searchParams }: { searchParams: Pr
     <main>
       <SiteNav here="/tapeout" />
       <div className="page">
-        <ProcessorClient deployed={deployed} replacementMode={params.replace === "1"} />
+      <ProcessorClient deployed={deployed} replacementMode={params.replace === "1"} preset={params.preset === "research" ? "research" : undefined} />
       </div>
       <SiteFooter />
     </main>

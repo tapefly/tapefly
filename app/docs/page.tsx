@@ -251,7 +251,7 @@ export default async function DocsPage() {
               <tr><td>{t("电路引用（REF）", "Circuit references (REF)")}</td><td>{t("一个电路可以引用另一个已上链的电路，以后可以让大脑由大脑组成。", "A circuit can reference another taped-out circuit, which could let brains be built from brains.")}</td><td><Tag s="later" /></td></tr>
             </tbody>
           </table>
-          <p className="dim">{t("TapeFly 是独立项目，不是 TapeOut 团队出品。当前官方 Circuit #2 使用外部 Sillu 测试处理器；它不是 TapeFly 自有处理器，也不参加官方的设计证明（BEM）挖矿。", "TapeFly is independent, not made by the TapeOut team. The current official Circuit #2 uses the external Sillu test processor; it is not a TapeFly-owned processor and is not part of official Proof-of-Design (BEM) mining.")}</p>
+          <p className="dim">{t(`TapeFly 是独立项目，不是 TapeOut 团队出品。官方大脑已在 TapeFly 公共处理器上流片为 X Layer 电路 #${String(config.circuitId)}，并完成全量核验。TapeFly 不参加官方的设计证明（BEM）挖矿。`, `TapeFly is independent, not made by the TapeOut team. The official brain is live on TapeFly's public processor as X Layer circuit #${String(config.circuitId)}, fully verified. TapeFly does not participate in official Proof-of-Design (BEM) mining.`)}</p>
         </section>
 
         {/* 09 agents */}
@@ -302,7 +302,7 @@ export default async function DocsPage() {
           {H("roadmap", "路线图", "Roadmap")}
           <ol className="docs-road">
             <li className="live"><b>{t("现在", "Now")}</b><ul>
-              <li>{t("官方 50 门大脑已在 X Layer 上流片为 Circuit #2，4,096 / 4,096 个答案核对一致", "The official 50-gate brain is live on X Layer as Circuit #2, with 4,096 / 4,096 answers verified")}</li>
+              <li>{t(`官方 50 门大脑已在 TapeFly 公共处理器上流片为 X Layer 电路 #${String(config.circuitId)}，4,096 / 4,096 个答案核对一致`, `The official 50-gate brain is live on TapeFly's public processor as X Layer circuit #${String(config.circuitId)}, with 4,096 / 4,096 answers verified`)}</li>
               <li>{t("大脑大乱斗：实时对打、11 张战术芯片、6 件装备、8 个对手", "Brain Brawl: real-time fights, 11 tactic chips, 6 parts, 8 rivals")}</li>
               <li>{t("每颗大脑编译成 NAND 电路，门数预算", "Every brain compiled to NAND, on a gate budget")}</li>
               <li>{t("大脑编辑器：自己写规则，实时编译和核对", "Brain editor: write your own rules, compiled and checked live")}</li>
@@ -343,7 +343,7 @@ export default async function DocsPage() {
         <section id="promises" className="docs-sec">
           {H("promises", "我们不做什么", "What we won't do")}
           <ul className="docs-list">
-            <li>{t("不发 TapeFly 代币，不搞预售，不搞空投。", "No TapeFly token, no presale, no airdrop.")}</li>
+            <li>{t("现在没有 TapeFly 代币，也不搞预售；未来若发行官方 token，将向 Genesis Passport 持有人空投。", "There is no TapeFly token or presale today. If an official token launches later, Genesis Passport holders will be included in the airdrop.")}</li>
             <li>{t("不承诺收益，不搞“持有就分红”，不说“玩游戏就能挖矿”。", "No promised returns, no pay-for-holding, no “play to mine”.")}</li>
             <li>{t("不做下注、不收报名费发奖金。比的是大脑，不是钱。", "No betting, no paid entry with prizes. It's about brains, not stakes.")}</li>
             <li>{t("不碰你的私钥。每一笔链上操作都由你自己的钱包签名。", "Never touch your keys. Every on-chain action is signed by your own wallet.")}</li>
@@ -381,7 +381,7 @@ export default async function DocsPage() {
             <details><summary>{t("玩需要钱包吗？", "Do I need a wallet?")}</summary><p>{t("不需要。玩、试打、挑战朋友都免费。只有想把大脑流片上链时才需要钱包。", "No. Playing, practice and challenges are free. A wallet is only for taping a brain out.")}</p></details>
             <details><summary>{t("AI 能不能直接把游戏打穿？", "Can an AI just solve it?")}</summary><p>{t("今天可以，因为种子能提前算出来，我们自己的示范智能体就打赢了全部对手。所以下一步要用开赛后才出现的区块哈希当种子。", "Today it can, because seeds can be computed in advance; our own demo agent beats every rival. That is why seeds will move to a block hash that appears only after the run opens.")}</p></details>
             <details><summary>{t("TapeFly 是 TapeOut 官方做的吗？", "Is TapeFly made by TapeOut?")}</summary><p>{t("不是。它是独立项目，建立在 TapeOut 公开的合约之上。", "No. It is an independent project built on TapeOut's public contracts.")}</p></details>
-            <details><summary>{t("TapeFly 有代币吗？", "Is there a TapeFly token?")}</summary><p>{t("没有。没有代币，没有预售，没有空投。任何声称有的都不是我们。", "No. No token, presale or airdrop. Anything claiming otherwise is not us.")}</p></details>
+            <details><summary>{t("TapeFly 有代币吗？", "Is there a TapeFly token?")}</summary><p>{t("现在没有代币，也没有预售。未来发行官方 token 时，将向 Genesis Passport 持有人进行空投；快照时间、分配比例和领取规则以后公布。", "There is no token or presale today. Future official token airdrops will include Genesis Passport holders; snapshot timing, allocation and claim rules will be announced separately.")}</p></details>
             <details><summary>{t("我怎么知道链上的大脑就是比赛用的那颗？", "How do I know the brain on chain is the one that fought?")}</summary><p>{t("流片之后，向链上电路问全部 4,096 个可能的问题，逐个和你的芯片规则比对。任何人都能免费再查一遍。", "After a tape-out, ask the on-chain circuit all 4,096 possible questions and compare each answer with your chip rules. Anyone can repeat it for free.")}</p></details>
             <details><summary>{t("为什么是果蝇？", "Why a fruit fly?")}</summary><p>{t("果蝇是整个大脑被完整画出来的最复杂的动物之一，它的行为（扑上去、躲开、跳走）简单到能装进一张小电路，又真实到值得研究。", "The fruit fly is among the most complex animals whose whole brain has been mapped, and its behaviour, lunge, dodge, leap away, fits in a small circuit while staying worth studying.")}</p></details>
           </div>

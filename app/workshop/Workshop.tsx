@@ -5,10 +5,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { WLEVELS, type WLevel } from "@/sim/workshop/levels";
+import { WLEVELS, workshopLevelUnlocked, type WLevel } from "@/sim/workshop/levels";
 import { coreOnly, isSink, isSource, isWing, looseParts, massProps, designCost, PARTS, type Design, type PartKind, type Wire } from "@/sim/workshop/parts";
 import { gradeDesign, goalMet, type WOutcome } from "@/sim/workshop/game";
+import { WSOLUTIONS } from "@/sim/workshop/solutions";
 import { gateOrder } from "@/sim/workshop/brain";
+import { gateDepth } from "@/sim/netlist";
 import ChipView from "./ChipView";
 import { compileWiring } from "@/sim/workshop/compile";
 import { makeWorld, step, type World } from "@/sim/workshop/physics";
@@ -25,10 +27,11 @@ import { runTrace, worldAt, type Trace } from "@/sim/workshop/trace";
 import { diagnose, nextGoal, type Finding } from "@/sim/workshop/diagnose";
 import { encodeDesign, decodeDesign } from "@/sim/workshop/codec";
 import { C, drawArena, drawCube, drawGlassSugar, drawNest, drawPart, drawSpider, drawSugar, newFx } from "./wdraw";
-import { mergeBest, useWSave, type WSave } from "./store";
+import { mergeBest, useWSave, KEY, type WSave } from "./store";
 import { track } from "../lib/telemetry";
 import SaveTools from "./SaveTools";
 import type { SealReport } from "@/sim/workshop/seal";
+import { seasonDates, seasonOf } from "@/sim/seasons";
 
 const CircuitClaimButton = dynamic(() => import("@/app/claims/CircuitClaimButton"), { ssr: false });
 
@@ -41,9 +44,15 @@ type SealResult = {
   error?: string;
 };
 
+function currentSeasonStartMs(): number {
+  const today = new Date().toISOString().slice(0, 10);
+  const season = seasonOf(today);
+  return season > 0 ? Date.parse(`${seasonDates(season).from}T00:00:00.000Z`) : Number.POSITIVE_INFINITY;
+}
+
 /* ── small pieces ──────────────────────────────────────────────────────────── */
 
-function PartIcon({ kind, size = 46 }: { kind: PartKind; size?: number }) {
+export function PartIcon({ kind, size = 46 }: { kind: PartKind; size?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current;
@@ -151,6 +160,8 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
   const [sealBusy, setSealBusy] = useState(false);
   const [sealErr, setSealErr] = useState<string | null>(null);
   const live = useRef<World | null>(null);
+  const failures = save.fails[level.id] ?? 0;
+  const answerReady = level.chapter === 1 && !sandbox && failures >= 3;
 
   const trackEvent = portalMode ? () => {} : track;
   useEffect(() => { trackEvent("level_open", { level: level.id }); }, [level.id]);
@@ -178,6 +189,24 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
   }, [results, level.id, design, t]);
 
   const edit = useCallback((d: Design) => { setHistory((h) => [...h.slice(-40), design]); setDesign(d); }, [design]);
+  const useAnswer = () => {
+    const answer = WSOLUTIONS[level.id];
+    if (!answer) return;
+    edit({
+      parts: answer.parts.map((part) => ({ ...part })),
+      wires: answer.wires.map((wire) => ({ ...wire })),
+      modes: { ...answer.modes },
+    });
+    setResults(false);
+    setSetup(0);
+    setLog([]);
+    setEnded(null);
+    clearReplay();
+    setRunKey((key) => key + 1);
+    setView("fly");
+    setToast(t("已载入标准答案，正在自动放飞验证。", "Reference answer loaded and flying automatically."));
+    trackEvent("solution_loaded", { level: level.id, failures });
+  };
   const toggleChip = () => setChipOpen((open) => { trackEvent("chip_viewed", { level: level.id, opened: !open }); return !open; });
   const undo = () => { const p = history[history.length - 1]; if (!p) return; setHistory((h) => h.slice(0, -1)); setDesign(p); };
 
@@ -186,18 +215,23 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
   const chipInfo = useMemo(() => compileWiring(design), [design]);
   const gates = chipInfo.gates.length;
   const bits = chipInfo.state.length;
+  const depth = gateDepth(chipInfo).cols.length - 1;
   const loose = useMemo(() => looseParts(design), [design]);
   const grade = useMemo(() => (view === "fly" ? gradeDesign(level, design) : null), [view, level, design]);
   const workshopClaimLevels = useMemo(() => {
+    const seasonStart = currentSeasonStartMs();
     const ids = LEVELS.filter((candidate) =>
       !!save.best[candidate.id] ||
       (candidate.id === level.id && !!grade?.cleared && grade.problems.length === 0)
     ).slice(0, 3);
     return ids.flatMap((candidate) => {
       const candidateDesign = candidate.id === level.id ? design : save.designs[candidate.id];
-      return candidateDesign ? [{ level: candidate.id, code: encodeDesign(candidateDesign) }] : [];
+      const clearedAt = save.clears[candidate.id];
+      return candidateDesign && clearedAt && clearedAt >= seasonStart
+        ? [{ level: candidate.id, code: encodeDesign(candidateDesign), clearedAt }]
+        : [];
     });
-  }, [save.best, save.designs, level.id, design, grade]);
+  }, [save.best, save.designs, save.clears, level.id, design, grade]);
   const sel = design.parts.find((p) => p.id === selected);
 
   const nextId = (k: PartKind) => { let i = 1; while (design.parts.some((p) => p.id === `${k}${i}`)) i++; return `${k}${i}`; };
@@ -323,6 +357,12 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
   const [pubBusy, setPubBusy] = useState(false);
   const [pubDone, setPubDone] = useState<{ id: string; existed: boolean } | null>(null);
   const [pubErr, setPubErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!results && !chipOpen && !pubOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [results, chipOpen, pubOpen]);
   const publish = async () => {
     setPubBusy(true); setPubErr(null);
     try {
@@ -345,7 +385,19 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
   // record a clear
   useEffect(() => {
     if (sandbox || !grade?.cleared || grade.problems.length) return;
-    update((s) => ({ ...s, best: { ...s.best, [level.id]: mergeBest(s.best[level.id], { cost: grade.cost, gates: grade.gates, seconds: Math.round(grade.seconds * 10) / 10 }) } }));
+    update((s) => ({
+      ...s,
+      best: {
+        ...s.best,
+        [level.id]: mergeBest(s.best[level.id], {
+          cost: grade.cost,
+          gates: grade.gates,
+          seconds: Math.round(grade.seconds * 10) / 10,
+        }),
+      },
+      clears: { ...s.clears, [level.id]: Date.now() },
+      fails: { ...s.fails, [level.id]: 0 },
+    }));
   }, [grade, level.id, update]);
 
   const exportGif = async () => {
@@ -557,6 +609,16 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
               <p>{t(level.brief.zh, level.brief.en)}</p>
               {level.hints.slice(0, hints).map((h, i) => <p key={i} className="hint"><i>{t(`提示 ${i + 1}`, `Hint ${i + 1}`)}</i>{t(h.zh, h.en)}</p>)}
               {hints < level.hints.length && <button type="button" className="ws-link" onClick={() => setHints((h) => h + 1)}>{t(`给个提示（${hints + 1}/${level.hints.length}）`, `Show a hint (${hints + 1}/${level.hints.length})`)}</button>}
+              {level.chapter === 1 && failures > 0 && failures < 3 && (
+                <p className="fine">{t(`已失败 ${failures} 次；再失败 ${3 - failures} 次会出现标准答案。`, `${failures} failed flight${failures === 1 ? "" : "s"}; the reference answer unlocks after ${3 - failures} more.`)}</p>
+              )}
+              {answerReady && (
+                <div className="ws-answer">
+                  <b>{t("三次挑战失败，标准答案已解锁", "Three failed flights: the reference answer is unlocked")}</b>
+                  <span>{t("载入该关经过完整验证的参考设计，并自动放飞。", "Load this level's fully verified reference design and fly it automatically.")}</span>
+                  <button type="button" className="ws-go small" onClick={useAnswer}>{t("查看标准答案并自动通关", "Use the answer and fly it")}</button>
+                </div>
+              )}
             </div>
             <div className="ws-stats">
               <div className="row"><span>{t("推力 / 重量", "Thrust / weight")}</span><b>{mp.thrust} / {mp.mass.toFixed(1)}</b></div>
@@ -635,6 +697,12 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
                   t={t}
                   onEnd={(o) => {
                     setEnded(o);
+                    if (!sandbox && o !== "cleared") {
+                      update((state) => ({
+                        ...state,
+                        fails: { ...state.fails, [level.id]: (state.fails[level.id] ?? 0) + 1 },
+                      }));
+                    }
                     trackEvent("flight_ended", { level: level.id, outcome: o });
                     // the run is deterministic, so record it again headless: that trace is
                     // what the timeline scrubs through and what the diagnosis reads
@@ -677,6 +745,9 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
                   <div>
                     {!sandbox && <button type="button" className="ws-ghost" onClick={() => { trackEvent("replay_opened", { level: level.id }); setHideVerdict(true); }}>{t("看回放", "Inspect the run")}</button>}
                     <button type="button" className="ws-ghost" onClick={restart}>{t("再飞一次", "Fly again")}</button>
+                    {level.chapter === 1 && (failures + 1) >= 3 && WSOLUTIONS[level.id] && (
+                      <button type="button" className="ws-go small" onClick={useAnswer}>{t("查看标准答案并自动通关", "Use the answer and fly it")}</button>
+                    )}
                     <button type="button" className="ws-go small" onClick={back}>{t("回去改", "Back to build")}</button>
                   </div>
                 </div>
@@ -764,6 +835,18 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
                 </div>
               );
             })()}
+            <div className="ws-circuit-bridge">
+              <div>
+                <small>{t("这次行为背后的电路", "THE CIRCUIT BEHIND THIS RUN")}</small>
+                <p>{t(
+                  `刚才每一次转向和扇翅，都由 ${gates} 个 NAND 门、${depth} 层逻辑决定。`,
+                  `Every turn and wing beat in that run came from ${gates} NAND gates across ${depth} logic layers.`,
+                )}</p>
+              </div>
+              <button type="button" className="ws-ghost" onClick={() => { setResults(false); setChipOpen(true); }}>
+                {t("看芯片怎么响应", "See the chip respond")}
+              </button>
+            </div>
             {findings.length > 0 && (
               <ul className="ws-push">{findings.map((f, i) => <li key={i} className={f.tone}>{t(f.zh, f.en)}</li>)}</ul>
             )}
@@ -795,16 +878,13 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
               )}
             </div>}
             {!portalMode && (
-              <p className={`ws-claim-progress ${workshopClaimLevels.length >= 3 ? "ready" : ""}`}>
-                {workshopClaimLevels.length >= 3
-                  ? t("已累计通关 3 关：可以领取工坊纪念电路 NFT。", "Three levels cleared: the Workshop commemorative circuit NFT can be claimed.")
-                  : t(`累计通关 3 关即可领取纪念 NFT；还差 ${Math.max(0, 3 - workshopClaimLevels.length)} 关。`, `Clear three levels total to claim the commemorative NFT; ${Math.max(0, 3 - workshopClaimLevels.length)} more to go.`)}
+              <p className="ws-claim-progress">
+                {t("想打真正的 Boss？机械蛛母在远征最后一间房等你 →", "Ready for a real boss? The Mecha Broodmother waits at the end of the expedition →")}
               </p>
             )}
             {!portalMode && workshopClaimLevels.length >= 3 && (
               <CircuitClaimButton payload={{ mode: "workshop", levels: workshopClaimLevels }} />
             )}
-            <p className="fine">{portalMode ? t("三个分数各自都能刷：更少的零件、更少的门、更快。试着找到这一关最简洁、最稳定的大脑。", "Each score can be pushed on its own: fewer parts, fewer gates, faster. Find the simplest, most reliable brain for this level.") : t("三个分数各自都能刷：更少的零件、更少的门、更快。你接的神经是一块真的 NAND 电路；只有上面显示“可上链流片”时，字节才通过了全量核对。", "Each score can be pushed on its own: fewer parts, fewer gates, faster. Your nerves are a real NAND circuit; the bytes pass only when the seal check above says “Eligible for tape-out”.")}</p>
             <div className="acts">
               <button type="button" className="ws-ghost" onClick={() => setResults(false)}>{t("继续优化", "Keep improving")}</button>
               {!portalMode && <button type="button" className="ws-ghost" onClick={() => { setResults(false); setPubOpen(true); setPubDone(null); setPubErr(null); }}>{t("发布到工坊", "Publish")}</button>}
@@ -852,7 +932,7 @@ function LevelView({ level, save, update, t, onExit, onNext, shared, rival, pare
 
 /* ── the shell ─────────────────────────────────────────────────────────────── */
 
-export default function Workshop({ portalMode = false }: { portalMode?: boolean } = {}) {
+export default function Workshop({ portalMode = false, autoPlay = false }: { portalMode?: boolean; autoPlay?: boolean } = {}) {
   const { lang, t, setLang } = useLang();
   const [save, update] = useWSave();
   const [levelId, setLevelId] = useState<string | null>(null);
@@ -875,20 +955,38 @@ export default function Workshop({ portalMode = false }: { portalMode?: boolean 
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
   }, []);
+  /* Portal builds for store fronts (CrazyGames) can ask for zero-click entry:
+     land the player directly in their next unfinished level. An explicit
+     ?l= link still wins. This runs after the URL read above and reads the
+     persisted save directly, because the save state may not have loaded yet. */
+  const autoEntered = useRef(false);
+  useEffect(() => {
+    if (!autoPlay || autoEntered.current) return;
+    autoEntered.current = true;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("l") && WLEVELS.some((x) => x.id === q.get("l"))) return;
+    let best: Record<string, unknown> = {};
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<WSave>;
+      best = raw.best ?? {};
+    } catch {}
+    const i = LEVELS.findIndex((l) => !best[l.id] && workshopLevelUnlocked(l, best));
+    const target = i === -1 ? LEVELS[0] : LEVELS[i];
+    if (!target) return;
+    setLevelId(target.id);
+    try { window.history.replaceState(null, "", `?l=${target.id}`); } catch {}
+  }, [autoPlay]);
   useEffect(() => setSound(save.sound), [save.sound]);
   const go = (id: string | null) => { window.history.pushState(null, "", id ? `?l=${id}` : window.location.pathname); setLevelId(id); setShared(null); setRival(null); setParentId(null); window.scrollTo(0, 0); };
-  /** a level is open if it is one of the first two, follows a cleared level, or was cleared; the sandbox is always open; a shared link opens its level */
-  const open = (l: WLevel) => {
-    if (l.chapter === 0) return true;
-    const i = LEVELS.indexOf(l);
-    return i < 2 || !!save.best[LEVELS[i - 1].id] || !!save.best[l.id];
-  };
+  /** Chapter 1 is open end-to-end; later chapters expose their first level. */
+  const open = (l: WLevel) => workshopLevelUnlocked(l, save.best);
   const level = levelId ? WLEVELS.find((l) => l.id === levelId) : undefined;
   const cleared = LEVELS.filter((l) => save.best[l.id]).length;
+  const seasonStart = currentSeasonStartMs();
   const workshopClaimLevels = LEVELS
-    .filter((l) => save.best[l.id] && save.designs[l.id])
+    .filter((l) => save.best[l.id] && save.designs[l.id] && (save.clears[l.id] ?? 0) >= seasonStart)
     .slice(0, 3)
-    .map((l) => ({ level: l.id, code: encodeDesign(save.designs[l.id]) }));
+    .map((l) => ({ level: l.id, code: encodeDesign(save.designs[l.id]), clearedAt: save.clears[l.id] ?? 0 }));
 
   const tools = (
     <div className="ws-top">
@@ -927,7 +1025,7 @@ export default function Workshop({ portalMode = false }: { portalMode?: boolean 
               {t(`${b.cost} 零件 · ${b.gates} 门 · ${b.seconds} 秒`, `${b.cost} parts · ${b.gates} gates · ${b.seconds} s`)}
               {l.par && (() => { const m = medalsFor(l, b.gates, b.seconds); return <i className="md">{m.both ? "★" : m.brain ? "◉" : m.speed ? "➤" : ""}</i>; })()}
             </span>
-          ) : <span className="state">{ok ? t("可以玩", "Open") : t("先过上一关", "Clear the one before")}</span>}
+          ) : <span className="state">{ok ? t("可以玩", "Open") : t("后续开放", "Coming later")}</span>}
         </button>
       </li>
     );
@@ -942,10 +1040,8 @@ export default function Workshop({ portalMode = false }: { portalMode?: boolean 
         <p className="lede">{t("翅膀装在哪，它就往哪歪；眼睛接到哪只翅膀，它就往哪转。你接的神经就是它的大脑，也是一块真的 NAND 芯片：从反射，到记忆，到计数器。", "Where you mount a wing decides how it leans; which wing an eye is wired to decides where it turns. Your nerves are its brain and a real NAND chip: from reflexes, to memory, to counters.")}</p>
         <p className="progress">{t(`已过 ${cleared} / ${LEVELS.length} 关`, `${cleared} / ${LEVELS.length} levels cleared`)}</p>
         {!portalMode && (
-          <p className={`ws-claim-progress ${workshopClaimLevels.length >= 3 ? "ready" : ""}`}>
-            {workshopClaimLevels.length >= 3
-              ? t("已累计通关 3 关：可以领取工坊纪念电路 NFT。", "Three levels cleared: the Workshop commemorative circuit NFT can be claimed.")
-              : t(`累计通关 3 关即可领取纪念 NFT；还差 ${Math.max(0, 3 - workshopClaimLevels.length)} 关。`, `Clear three levels total to claim the commemorative NFT; ${Math.max(0, 3 - workshopClaimLevels.length)} more to go.`)}
+          <p className="ws-claim-progress">
+            {t("前 3 关是新手引导。去远征挑战机械蛛母 Boss →", "The first 3 levels are the tutorial. Take on the Mecha Broodmother in the expedition →")}
           </p>
         )}
         {!portalMode && workshopClaimLevels.length >= 3 && (

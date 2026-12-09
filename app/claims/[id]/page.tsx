@@ -8,8 +8,8 @@ import { CLAIM_MODE } from "@/sim/circuit-claims";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "TapeFly Circuit Claim",
-  description: "A verified commemorative circuit receipt from TapeFly.",
+  title: "TapeFly Genesis Passport",
+  description: "A verified commemorative Genesis Passport from TapeFly.",
 };
 
 function brawlDate(activityCode: number) {
@@ -29,14 +29,20 @@ export default async function CircuitClaimPage({ params }: { params: Promise<{ i
   if (!claim) notFound();
 
   const workshop = claim.mode === CLAIM_MODE.workshop;
-  const date = workshop ? undefined : brawlDate(claim.activityCode);
+  const brawl = claim.mode === CLAIM_MODE.brawl;
+  const legacy = claim.mode === CLAIM_MODE.legacy;
+  const date = brawl ? brawlDate(claim.activityCode) : undefined;
   const title = workshop
-    ? "Workshop · Three-Level Circuit Passport"
-    : `Brain Brawl · ${date}`;
-  const destination = workshop ? "/workshop" : "/brawl";
+    ? "Workshop · Three-Level Genesis Passport"
+    : brawl
+      ? `Brain Brawl Genesis Passport · ${date}`
+      : "Legacy Genesis Passport · ERC-721 migration";
+  const destination = workshop ? "/workshop" : brawl ? "/brawl" : "/claims";
   const shareText = workshop
-    ? `I cleared three Workshop levels with three verified NAND brains in TapeFly.`
-    : `I finished the ${date} Brain Brawl with a ${claim.gateCount}-gate NAND brain in TapeFly.`;
+    ? "I cleared three Workshop levels with three verified NAND brains in TapeFly."
+    : brawl
+      ? `I finished the ${date} Brain Brawl with a ${claim.gateCount}-gate NAND brain in TapeFly.`
+      : "My early TapeFly Genesis Passport is now a transferable ERC-721 collectible.";
   const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(`https://tapefly.xyz/claims/${id}`)}`;
 
   return (
@@ -44,7 +50,7 @@ export default async function CircuitClaimPage({ params }: { params: Promise<{ i
       <SiteNav />
       <article className="page claim-page">
         <header className="claim-page-head">
-          <p className="kicker">Verified commemorative receipt</p>
+          <p className="kicker">Verified commemorative Genesis Passport</p>
           <h1>{title}</h1>
           <p>
             The server reconstructed this result, compiled the circuit and attached its hash.
@@ -53,29 +59,34 @@ export default async function CircuitClaimPage({ params }: { params: Promise<{ i
         </header>
 
         <div className="claim-page-grid">
-          <img className="claim-page-art" src={`/api/v1/claims/image/${id}`} alt={`Circuit claim art for ${title}`} />
+          <img className="claim-page-art" src={`/api/v1/claims/image/${id}`} alt={`Genesis Passport art for ${title}`} />
           <section className="panel claim-page-data">
-            <span className="dtag live">X Layer claim</span>
+            <span className="dtag live">X Layer · ERC-721 · transferable</span>
             <div className="claim-page-stats">
-              <div><small>Mode</small><b>{workshop ? "Workshop" : "Brain Brawl"}</b></div>
-              <div><small>Season</small><b>{claim.seasonId}</b></div>
-              <div><small>{workshop ? "Levels cleared" : "Date"}</small><b>{workshop ? claim.activityCode : date}</b></div>
-              <div><small>NAND gates</small><b>{claim.gateCount}</b></div>
-              <div><small>Logic depth</small><b>{claim.depth}</b></div>
-              <div><small>State bits</small><b>{claim.stateBits}</b></div>
-              <div><small>{workshop ? "Total clear time" : "Wins"}</small><b>{workshop ? `${(claim.score / 10).toFixed(1)}s` : claim.score}</b></div>
+              <div><small>Mode</small><b>{workshop ? "Workshop" : brawl ? "Brain Brawl" : "Legacy migration"}</b></div>
+              {!legacy && <div><small>Season</small><b>{claim.seasonId}</b></div>}
+              {!legacy && <div><small>{workshop ? "Levels cleared" : "Date"}</small><b>{workshop ? claim.activityCode : date}</b></div>}
+              {!legacy && <div><small>NAND gates</small><b>{claim.gateCount}</b></div>}
+              {!legacy && <div><small>Logic depth</small><b>{claim.depth}</b></div>}
+              {!legacy && <div><small>State bits</small><b>{claim.stateBits}</b></div>}
+              {!legacy && <div><small>{workshop ? "Total clear time" : "Wins"}</small><b>{workshop ? `${(claim.score / 10).toFixed(1)}s` : claim.score}</b></div>}
             </div>
             <div className="claim-page-hash">
               <small>Circuit bytes hash</small>
               <code>{claim.circuitHash}</code>
             </div>
             <p className="fine">
-              This is a commemorative receipt. It is not a TapeOut Circuit NFT and does not
-              provide an on-chain <code>eval</code> function.
+              This is one of 6,666 transferable Genesis Passport NFTs. It is not a TapeOut Circuit
+              NFT and does not provide an on-chain <code>eval</code> function.
+            </p>
+            <p className="fine">
+              Future official TapeFly token airdrops will include Genesis Passport holders.
+              Snapshot timing, allocation and claim rules will be announced separately.
             </p>
             <div className="row">
               <a className="btn primary" href={shareUrl} target="_blank" rel="noreferrer">Share on X</a>
-              <Link className="btn" href={destination}>{workshop ? "Open Workshop" : "Open Brain Brawl"}</Link>
+              <Link className="btn" href={destination}>{workshop ? "Open Workshop" : brawl ? "Open Brain Brawl" : "Open Passport Hub"}</Link>
+              <Link className="btn" href="/tapeout">Tape out a real Circuit NFT</Link>
               <a className="btn" href={`/api/v1/claims/token/${id}`} target="_blank" rel="noreferrer">Metadata JSON</a>
             </div>
           </section>

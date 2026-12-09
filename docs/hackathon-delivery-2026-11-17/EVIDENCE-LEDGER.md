@@ -9,10 +9,10 @@ Verified from the local release materials on 2026-11-17. Re-check before final s
 | Chain | X Layer |
 | Chain ID | `196` |
 | Factory | `0x1f09daefa827f02cbb40967cc91b259763760761` |
-| Official brain processor | `0x99081e1D0CE916Cd5b2c53e769DFC3B000BFE9A4` |
-| Processor category | External Sillu test processor |
+| Official brain processor | `0x484f232CdDF96E57F40527D947cbB67eb99F5AB8` |
+| Processor category | TapeFly public processor |
 | Circuit ID | `#2` |
-| Transaction | `0xa7ad0fd9b85e3290fbfe7d78dfba5c0ccc177d1723b3a9f6f18a1a87c937d5cd` |
+| Transaction | `0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a` |
 | Taped-out | `2026-11-14` |
 | NAND gates | `50` |
 | Inputs / outputs | `12 / 3` |
@@ -22,7 +22,7 @@ Verified from the local release materials on 2026-11-17. Re-check before final s
 
 Explorer:
 
-<https://www.oklink.com/xlayer/tx/0xa7ad0fd9b85e3290fbfe7d78dfba5c0ccc177d1723b3a9f6f18a1a87c937d5cd>
+<https://www.oklink.com/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a>
 
 ## TapeFly-owned processor
 
@@ -93,7 +93,7 @@ npm run check
 ## Submission attachments
 
 1. English three-minute video.
-2. Circuit #2 proof page and transaction.
+2. Verified X Layer circuit proof page and transaction.
 3. TapeFly processor creation transaction, with known issue disclosed.
 4. Public GitHub release `v0.3.0`, commit `7fa96b1`.
 5. Business model one-pager.

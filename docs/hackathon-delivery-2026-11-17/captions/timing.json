@@ -54,8 +54,8 @@
       "end": 107.69977083333332,
       "duration": 19.199208333333335,
       "chapter": "06 / X LAYER",
-      "en": "The official fifty-gate brain is live on X Layer as Circuit number two. Its three hundred fifty bytes are stored on chain through an external TapeOut test processor. Anyone can call the free read-only eval function and compare every answer. You do not need to trust our dashboard. You can verify the circuit yourself.",
-      "zh": "官方 50 门大脑已经作为 Circuit #2 上线 X Layer。350 字节通过外部 TapeOut 测试处理器保存在链上。任何人都可以调用免费只读 eval，比较每一种答案。你不需要相信我们的面板，可以直接验证电路。"
+      "en": "The official fifty-gate brain is live on X Layer through TapeFly's public processor. Its three hundred fifty bytes are stored on chain. Anyone can call the free read-only eval function and compare every answer. You do not need to trust our dashboard. You can verify the circuit yourself.",
+      "zh": "官方 50 门大脑已经在 X Layer 的 TapeFly 公共处理器上完成流片。350 字节保存在链上。任何人都可以调用免费只读 eval，比较每一种答案。你不需要相信我们的面板，可以直接验证电路。"
     },
     {
       "index": 7,

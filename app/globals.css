@@ -1648,7 +1648,7 @@ details.mind > summary:hover { color: var(--chalk); border-color: var(--fog); }
 /* ── Brain Brawl editor ───────────────────────────────────────────────────── */
 .brawl-advanced { margin: -4px 0 12px; font-size: 14px; }
 .rival-rules { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; color: var(--chalk); }
-.ed-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+.ed-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
 .ed-tools label, .ed-pick { display: grid; gap: 4px; font-size: 13px; color: var(--fog); min-width: 0; flex: 1 1 220px; max-width: 420px; }
 .ed-tools select, .ed-pick select { height: 38px; width: 100%; max-width: 100%; border-radius: 10px; border: 1px solid var(--line-2); background: var(--slide); color: var(--chalk); font: 500 14px var(--sans); padding: 0 10px; }
 .ed-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -1727,11 +1727,25 @@ details.mind > summary:hover { color: var(--chalk); border-color: var(--fog); }
 .claim-card .claim-actions .fine { max-width: 250px; text-align: right; }
 .claim-card .claim-contract { justify-self: end; color: var(--dim); font-family: var(--mono); font-size: 11px; }
 .claim-card.claimed { border-color: color-mix(in srgb, var(--mint) 70%, transparent); }
+.claim-pending-note {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+}
+.claim-pending-note span { color: var(--muted); font-size: 13px; }
+.claim-pending-note a { margin-left: auto; font-family: var(--mono); font-size: 12px; }
 @media (max-width: 720px) {
   .claim-card { grid-template-columns: 1fr; }
   .claim-card .claim-actions { align-items: stretch; min-width: 0; }
   .claim-card .claim-actions .fine { max-width: none; text-align: left; }
   .claim-card .claim-contract { justify-self: start; }
+  .claim-pending-note a { margin-left: 0; }
 }
 
 .claim-page { padding-block: 56px 90px; }
@@ -1763,6 +1777,52 @@ details.mind > summary:hover { color: var(--chalk); border-color: var(--fog); }
 .claim-art-foot b { color: var(--chalk); font-size: 16px; }
 .claims-hub-side { display: grid; gap: 16px; }
 .claims-hub-side h2 { margin: 6px 0 8px; font-size: 24px; }
+.my-passports { margin-top: 34px; }
+.claims-how-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.claims-how-head h2 { margin: 6px 0 8px; font-size: clamp(28px, 4vw, 44px); }
+.claims-how-head p { max-width: 720px; color: var(--fog); }
+.claim-owner { margin: 14px 0 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.claims-empty {
+  padding: 34px;
+  margin-top: 20px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+.claims-empty p { color: var(--fog); margin: 8px 0 18px; }
+.passport-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.passport-card {
+  position: relative;
+  display: block;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, var(--mint) 34%, var(--line));
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--mint) 16%, transparent), transparent 45%),
+    var(--slide);
+  color: var(--chalk);
+  text-decoration: none;
+}
+.passport-card:hover { border-color: var(--mint); transform: translateY(-1px); }
+.passport-card h3 { margin: 18px 0 6px; }
+.passport-card p { color: var(--fog); margin: 0; }
+.passport-mode { color: var(--mint); font-family: var(--mono); font-size: 10px; letter-spacing: .12em; }
+.passport-card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 0 14px; }
+.passport-card dl div { padding-top: 9px; border-top: 1px solid var(--line); }
+.passport-card dt { color: var(--mute); font-size: 10px; text-transform: uppercase; }
+.passport-card dd { margin: 3px 0 0; font-family: var(--mono); }
+.passport-hash { color: var(--mute); font-family: var(--mono); font-size: 10px; overflow-wrap: anywhere; }
 .claims-facts { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 7px; }
 .claims-facts li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 11px; border-radius: 9px; background: var(--slide-2); font-size: 13px; }
 .claims-facts b { color: var(--mint); font-family: var(--mono); }
@@ -1774,11 +1834,11 @@ details.mind > summary:hover { color: var(--chalk); border-color: var(--fog); }
 .claims-how li span { color: var(--fog); line-height: 1.55; font-size: 14px; }
 .claims-boundary { margin-top: 20px; padding: 22px; border-radius: 18px; border: 1px solid var(--line-2); background: var(--slide); }
 .claims-boundary p { color: var(--fog); margin: 8px 0 0; line-height: 1.65; }
-@media (max-width: 960px) { .claims-preview { grid-template-columns: 1fr; } .claims-how ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .claims-preview { grid-template-columns: 1fr; } .claims-how ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } .claims-how-head { align-items: stretch; flex-direction: column; } }
 @media (max-width: 560px) { .claim-art-preview { min-height: 440px; padding: 18px; } .claim-art-foot { grid-template-columns: repeat(2, 1fr); } .claims-how ol { grid-template-columns: 1fr; } }
 
 .home-modes { padding-block: 72px; }
-.home-modes-head { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 18px; }
+.home-modes-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; margin-bottom: 18px; }
 .home-modes-head h2 { margin: 8px 0 0; max-width: 760px; font-size: clamp(32px, 5vw, 58px); line-height: 1.02; letter-spacing: -.035em; }
 .home-mode-switch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 18px; padding: 14px; border-radius: 22px; border: 1px solid var(--line-2); background: linear-gradient(135deg, color-mix(in srgb, var(--slide) 88%, black), var(--slide-2)); box-shadow: 0 18px 48px rgba(0,0,0,.22); }
 .home-mode-switch-top { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(380px, 1.35fr); gap: 14px; align-items: stretch; }

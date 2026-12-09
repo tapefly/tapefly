@@ -15,7 +15,7 @@ the game and API work.
 
 The DeWEB artifact can be a small, self-contained page that proves one brain:
 profile, gate count, exhaustive checks, bytes and SHA-256. The official brain is
-now X Layer Circuit #2 with a real transaction; the remaining DeWEB step is to
+now a verified X Layer circuit with a real transaction; the remaining DeWEB step is to
 publish this exact page inside that circuit's container.
 
 The scaffold is in `deweb-proof/`. It is a local proof page until its files are

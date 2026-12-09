@@ -3,6 +3,7 @@ import test from "node:test";
 import { recoverTypedDataAddress } from "viem";
 import {
   CIRCUIT_CLAIM_TYPES,
+  brawlClaimReady,
 } from "../sim/circuit-claims";
 import {
   claimDomain,
@@ -20,8 +21,11 @@ import {
 import { encodeDesign } from "../sim/workshop/codec";
 import { WSOLUTIONS } from "../sim/workshop/solutions";
 import { POST as requestVoucher } from "../app/api/v1/claims/voucher/route";
+import { POST as requestAttempt } from "../app/api/v1/claims/attempt/route";
 
 process.env.TAPEFLY_CLAIM_SIGNER_KEY = `0x${"11".repeat(32)}`;
+process.env.NEXT_PUBLIC_PASSPORT721_CONTRACT = "";
+process.env.NEXT_PUBLIC_PASSPORT721_SOLD_OUT = "false";
 process.env.NEXT_PUBLIC_TAPEFLY_CLAIMS_CONTRACT = "0x1000000000000000000000000000000000000001";
 
 test("brawl actions replay from the exact same starting run", () => {
@@ -43,6 +47,12 @@ test("brawl actions replay from the exact same starting run", () => {
   assert.equal(replay.lives, run.lives);
   assert.deepEqual(replay.chips, run.chips);
   assert.deepEqual(replay.actions, actions);
+});
+
+test("a Brawl Genesis Passport needs one run with at least three wins", () => {
+  assert.equal(brawlClaimReady({ wins: 2, actions: [{ kind: "fight" }] }), false);
+  assert.equal(brawlClaimReady({ wins: 3, actions: [] }), false);
+  assert.equal(brawlClaimReady({ wins: 3, actions: [{ kind: "fight" }] }), true);
 });
 
 test("brawl replay rejects a no-op claim action", () => {
@@ -68,6 +78,7 @@ test("claim vouchers bind the recipient and token id to the signer", async () =>
   const first = await signCircuitClaim({
     recipient,
     mode: 1,
+    seasonId: 1,
     activityCode: 7,
     activityId,
     circuitHash,
@@ -79,6 +90,7 @@ test("claim vouchers bind the recipient and token id to the signer", async () =>
   const second = await signCircuitClaim({
     recipient,
     mode: 1,
+    seasonId: 1,
     activityCode: 7,
     activityId,
     circuitHash,
@@ -104,17 +116,33 @@ test("claim vouchers bind the recipient and token id to the signer", async () =>
 });
 
 test("a Workshop claim verifies three cleared levels", async () => {
+  const clearedAt = Date.now();
   const levels = ["liftoff", "curve", "eyes"].map((level) => ({
     level,
     code: encodeDesign(WSOLUTIONS[level]),
+    clearedAt,
   }));
-  const request = new Request("http://tapefly.test/api/v1/claims/voucher", {
+  const attemptRequest = new Request("http://tapefly.test/api/v1/claims/attempt", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       address: "0x2000000000000000000000000000000000000002",
       mode: "workshop",
       payload: { levels },
+    }),
+  });
+  const attemptResponse = await requestAttempt(attemptRequest);
+  assert.equal(attemptResponse.status, 200);
+  const attempt = await attemptResponse.json();
+  assert.equal(attempt.summary.clearedLevels, 3);
+  assert.equal(attempt.mode, 1);
+
+  const request = new Request("http://tapefly.test/api/v1/claims/voucher", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      address: "0x2000000000000000000000000000000000000002",
+      attemptToken: attempt.attemptToken,
     }),
   });
   const response = await requestVoucher(request);
@@ -126,8 +154,31 @@ test("a Workshop claim verifies three cleared levels", async () => {
   assert.equal(typeof body.claim.circuitHash, "string");
 });
 
+test("a Workshop claim rejects the sandbox as one of the three levels", async () => {
+  const clearedAt = Date.now();
+  const levels = ["liftoff", "curve", "sandbox"].map((level) => ({
+    level,
+    code: encodeDesign(WSOLUTIONS[level] ?? WSOLUTIONS.liftoff),
+    clearedAt,
+  }));
+  const request = new Request("http://tapefly.test/api/v1/claims/attempt", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      address: "0x2000000000000000000000000000000000000002",
+      mode: "workshop",
+      payload: { levels },
+    }),
+  });
+  const response = await requestAttempt(request);
+  assert.equal(response.status, 422);
+  const body = await response.json();
+  assert.match(body.error, /formal level|decodable design|clear time/);
+});
+
 test("a Brawl claim requires three verified wins", async () => {
-  const date = "2026-11-17";
+  // the claim proof only accepts results from the *current* season; use today
+  const date = new Date().toISOString().slice(0, 10);
   let run = newRun(date);
   const biteSlot = run.shop.findIndex((offer) => offer?.kind === "chip" && offer.id === "bite");
   const actions: RunAction[] = [{ kind: "buy", slot: biteSlot }];
@@ -137,7 +188,7 @@ test("a Brawl claim requires three verified wins", async () => {
     run = fight(run).run;
   }
 
-  const request = new Request("http://tapefly.test/api/v1/claims/voucher", {
+  const request = new Request("http://tapefly.test/api/v1/claims/attempt", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -146,9 +197,42 @@ test("a Brawl claim requires three verified wins", async () => {
       payload: { date, actions },
     }),
   });
-  const response = await requestVoucher(request);
+  const response = await requestAttempt(request);
   assert.equal(response.status, 422);
   const body = await response.json();
   assert.match(body.error, /three verified Brawl fights/);
+});
+
+test("a Brawl claim rejects a future date", async () => {
+  const future = new Date(Date.now() + 8 * 86_400_000).toISOString().slice(0, 10);
+  const request = new Request("http://tapefly.test/api/v1/claims/attempt", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      address: "0x2000000000000000000000000000000000000002",
+      mode: "brawl",
+      payload: { date: future, actions: [{ kind: "fight" }] },
+    }),
+  });
+  const response = await requestAttempt(request);
+  assert.equal(response.status, 422);
+  const body = await response.json();
+  assert.match(body.error, /future date/);
+});
+
+test("a Brawl claim rejects a historical season", async () => {
+  const request = new Request("http://tapefly.test/api/v1/claims/attempt", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      address: "0x2000000000000000000000000000000000000002",
+      mode: "brawl",
+      payload: { date: "2026-10-12", actions: [{ kind: "fight" }] },
+    }),
+  });
+  const response = await requestAttempt(request);
+  assert.equal(response.status, 422);
+  const body = await response.json();
+  assert.match(body.error, /current Brawl season/);
 });
 

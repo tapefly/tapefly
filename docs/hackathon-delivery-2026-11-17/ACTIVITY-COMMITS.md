@@ -6,7 +6,7 @@ Repository: <https://github.com/tapefly/tapefly>
 
 ## Finding and resolution
 
-The public repository had strong evidence for 2026-10-24, plus automated daily lineage branches after that date. The later Workshop, X Layer processor, Circuit #2, Agent API and presentation work existed only in a local release snapshot during the audit.
+The public repository had strong evidence for 2026-10-24, plus automated daily lineage branches after that date. The later Workshop, X Layer processor, verified official circuit, Agent API and presentation work existed only in a local release snapshot during the audit.
 
 Resolved on 2026-11-17:
 
@@ -98,7 +98,7 @@ Commit `7fa96b1` publishes:
 - Stateful Workshop compiler and seal proof.
 - Agent Workshop API.
 - X Layer processor UI and preflight.
-- X Layer Circuit #2 proof.
+- Verified X Layer circuit proof.
 - Updated navigation and documentation.
 - itch and Steam release materials.
 

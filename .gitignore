@@ -7,3 +7,10 @@ out/
 .env.local
 .vercel
 .data/
+
+# build artifacts
+itch/dist/
+crazygames/dist/
+crazygames/submission/
+
+.next*

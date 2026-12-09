@@ -8,7 +8,7 @@
   <p>
     <a href="https://tapefly.xyz"><strong>Play TapeFly</strong></a> ·
     <a href="https://tapefly.xyz/docs">Docs</a> ·
-    <a href="https://tapefly.xyz/tapeout">X Layer Circuit #2</a> ·
+    <a href="https://tapefly.xyz/tapeout">Verified X Layer circuit</a> ·
     <a href="https://tapefly.xyz/agents">Agent API</a>
   </p>
   <p>
@@ -21,11 +21,11 @@
   </p>
 </div>
 
-> **Status, 17 November 2026.** Everything TapeFly puts on chain runs on **X Layer**
+> **Status, 19 November 2026.** Everything TapeFly puts on chain runs on **X Layer**
 > (chain 196): tape-outs, lineage anchors and workshop records. The official
 > 50-gate brain is compiled, its bytes are fixed (SHA-256 below) and all `4,096`
-> answers are checked against its rules. It is **live on X Layer as Circuit #2**
-> on the external Sillu test processor, with matching bytes and a complete
+> answers are checked against its rules. It is **live on X Layer on TapeFly's
+> public processor**, with matching bytes and a complete
 > `4,096 / 4,096` on-chain check.
 
 ## The 30-second pitch
@@ -47,8 +47,8 @@ No database or account is needed to play or verify a day. A date is the seed, ev
 | Source code | This repository, MIT licensed |
 | Chain | X Layer mainnet, chain 196 |
 | TapeOut factory (X Layer) | [`0x1f09daefa827f02cbb40967cc91b259763760761`](https://www.oklink.com/xlayer/address/0x1f09daefa827f02cbb40967cc91b259763760761) |
-| Official brain | 50 NAND gates, depth 9; X Layer Circuit #2, verified |
-| On-chain processor | Sillu external test processor `0x99081e1D0CE916Cd5b2c53e769DFC3B000BFE9A4` |
+| Official brain | 50 NAND gates, depth 9; verified on X Layer |
+| On-chain processor | TapeFly public processor `0x484f232CdDF96E57F40527D947cbB67eb99F5AB8` |
 | Full on-chain check | 350 stored bytes match and all 4,096 `eval` answers match (`npm run verify:onchain`) |
 | Player flow | [Play](https://tapefly.xyz) → [Build](https://tapefly.xyz/build) → [Race](https://tapefly.xyz/vs) → [Tape out](https://tapefly.xyz/tapeout) |
 | X Layer track | All on-chain features run on X Layer; the official brain has a real circuit and transaction |
@@ -75,8 +75,8 @@ No database or account is needed to play or verify a day. A date is the seed, ev
 | Circuit depth | `9` |
 | Serialized size | `350 bytes` |
 | Netlist SHA-256 | `a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd` |
-| On-chain circuit | X Layer Circuit `#2` on the external Sillu test processor |
-| Tape-out transaction | `0xa7ad0fd9b85e3290fbfe7d78dfba5c0ccc177d1723b3a9f6f18a1a87c937d5cd` |
+| On-chain circuit | X Layer circuit `#1` on the TapeFly public processor |
+| Tape-out transaction | `0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a` |
 | Exhaustive check | `4,096 / 4,096` answers identical |
 | Stored byte check | Identical |
 | Test suite | `160 / 160` passing |
@@ -88,7 +88,7 @@ npm ci
 npm run verify:onchain
 ```
 
-The verifier compares the committed 350 bytes with `netlist(2)`, then asks the chain's free read-only `eval(2, input)` function all 4,096 possible inputs.
+The verifier compares the committed 350 bytes with `netlist(1)`, then asks the chain's free read-only `eval(1, input)` function all 4,096 possible inputs.
 
 `npm run judge:check` runs the full local suite and the same live circuit check in
 one command. It needs no wallet, private key, token or account.
@@ -202,12 +202,12 @@ The committed behavioral certificate compares the official brain with `FLY-LIF/0
 | Area | State on 2026-10-24 | How to check |
 | --- | --- | --- |
 | Production site | Live over HTTPS; apex serves the app and `www` redirects to apex | [tapefly.xyz](https://tapefly.xyz) |
-| Official brain | X Layer Circuit #2 on the external Sillu test processor; all 4,096 answers and stored bytes match | [`/tapeout`](https://tapefly.xyz/tapeout) |
+| Official brain | X Layer circuit on the TapeFly public processor; all 4,096 answers and stored bytes match | [`/tapeout`](https://tapefly.xyz/tapeout) |
 | Source and CI | Public, MIT licensed, 160 tests, green GitHub Actions | [Actions](https://github.com/tapefly/tapefly/actions) |
 | Dependency security | `npm audit`: 0 vulnerabilities | `npm audit` |
 | Daily history | 318 committed UTC days as of 2026-11-14 | [Lineage](https://tapefly.xyz/lineage) |
 | Daily X Layer anchor | Code and workflow exist; no transaction has been recorded yet | `anchors/anchors.json` |
-| X Layer | The chain for every on-chain feature; official Circuit #2 is live and fully verified | `config/tapeout.json` |
+| X Layer | The chain for every on-chain feature; the official circuit is live and fully verified | `config/tapeout.json` |
 | Token or financial return | No token, yield, dividend or betting mechanic is in this repository | [Docs](https://tapefly.xyz/docs) |
 
 ### What the on-chain proof does and does not establish

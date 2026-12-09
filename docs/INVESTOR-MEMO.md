@@ -47,7 +47,7 @@ them.
 | --- | --- |
 | Product | Live at [tapefly.xyz](https://tapefly.xyz) |
 | Official brain | `FFW-NAND/1`, 50 NAND gates, depth 9 |
-| Deployment | X Layer circuit `#2` on the external Sillu test processor |
+| Deployment | X Layer circuit on the TapeFly public processor |
 | Behavior | `4,096 / 4,096` on-chain answers identical |
 | Bytes | Exact match to the committed 350-byte netlist |
 | Source | MIT licensed, public GitHub repository |

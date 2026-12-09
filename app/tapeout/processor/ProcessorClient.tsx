@@ -12,7 +12,7 @@ import { useLang } from "../../i18n/client";
 type Eth = { request: (a: { method: string; params?: unknown[] }) => Promise<unknown> };
 type CreatedProcessor = { transistors: string; circuits: string; tx: string; created?: string | null };
 
-export default function ProcessorClient({ deployed = null, replacementMode = false }: { deployed?: CreatedProcessor | null; replacementMode?: boolean }) {
+export default function ProcessorClient({ deployed = null, replacementMode = false, preset }: { deployed?: CreatedProcessor | null; replacementMode?: boolean; preset?: "research" }) {
   const pub = useMemo(() => createPublicClient({ chain: CHAIN, transport: http(CHAIN_RPC) }) as PublicClient, []);
   const [fee, setFee] = useState<bigint | null>(null);
   const [count, setCount] = useState<bigint | null>(null);
@@ -21,12 +21,18 @@ export default function ProcessorClient({ deployed = null, replacementMode = fal
   const [bemBalance, setBemBalance] = useState<bigint | null>(null);
   const [bemAllowance, setBemAllowance] = useState<bigint | null>(null);
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({
+  const [f, setF] = useState(() => preset === "research" ? {
+    name: "TapeFly Research",
+    symbol: "TFR",
+    story: "TapeFly Research: the FlyWire 783 giant-fiber escape circuit, kept reproducible on X Layer. NAND is priced near zero so researchers, players and agents can tape out and verify the same public circuit without the consumer processor premium.",
+    supply: "1000000",
+    price: "0.000001"
+  } : {
     name: "TapeFly",
     symbol: "FLY",
     story: "TapeFly: a fruit fly whose brain is a circuit of NAND gates. Independent project on X Layer. Players build deterministic brains, compare them, and tape the best ones out here.",
     supply: "1000000",
-    price: "0.001"
+    price: "0.01"
   });
   const [msg, setMsg] = useState("");
   const { t } = useLang();
@@ -115,6 +121,9 @@ export default function ProcessorClient({ deployed = null, replacementMode = fal
       const receipt = await pub.waitForTransactionReceipt({ hash: tx });
       if (receipt.status !== "success") throw new Error(t("交易在链上失败了。", "The transaction failed on chain."));
       setOut({ transistors, circuits, tx });
+      if (preset === "research") {
+        try { localStorage.setItem("tapefly.research.processor", circuits); } catch {}
+      }
       await refresh(account);
       setMsg("");
     } catch (err) {
@@ -141,6 +150,7 @@ export default function ProcessorClient({ deployed = null, replacementMode = fal
     <div className="panel tp">
       <p className="kicker">{t("运营者专用 · 只需一次", "For the operator · one time")}</p>
       <h2>{t("创建 TapeFly 处理器", "Create the TapeFly processor")}</h2>
+      {preset === "research" && <p className="dim">{t("科研处理器预设：供应 1,000,000 个 NAND，每颗 0.000001 BEM。创建后，337 门科研大脑只需约 0.000337 BEM 的 NAND 成本，另付 0.01 BEM 协议费。", "Research processor preset: 1,000,000 NAND at 0.000001 BEM each. The 337-gate research brain then costs about 0.000337 BEM in NAND value, plus the 0.01 BEM protocol fee.")}</p>}
       {replacementMode && <p className="dim">{t("替代模式：创建一个新的处理器来替换不能改价的旧处理器。旧处理器和已创建的交易不会消失。", "Replacement mode: create a new processor to replace the old one whose price cannot be changed. The old processor and its creation transaction remain on chain.")}</p>}
       <p>
         {t("处理器是造电路和出售 NAND 的地方。X Layer 工厂当前收取 0.1 BEM，不收 OKB；创建前必须先授权 BEM。",
@@ -158,8 +168,8 @@ export default function ProcessorClient({ deployed = null, replacementMode = fal
         </div>
         {field("story", t("介绍（存到链上）", "Story (stored on chain)"), true)}
         <p className="dim">
-          {t("NAND 价格用 BEM 计价，不是 OKB。例如 0.001 表示每颗 NAND 收 0.001 BEM；默认创建 1,000,000 个原始单位。流片另付处理器公布的 OKB 流片费和 gas。",
-             "The NAND price is denominated in BEM, not OKB. For example, 0.001 charges 0.001 BEM per NAND; the default supply is 1,000,000 raw units. Tape-outs separately pay the processor's OKB tape-out fee and gas.")}
+          {t("NAND 价格用 BEM 计价，不是 OKB。0.01 表示每颗 NAND 收 0.01 BEM；默认创建 1,000,000 个原始单位。50 门大脑约需 0.5 BEM，另付 0.01 BEM 协议费、处理器公布的 OKB 流片费和 gas。",
+             "The NAND price is denominated in BEM, not OKB. 0.01 charges 0.01 BEM per NAND; the default supply is 1,000,000 raw units. A 50-gate brain costs about 0.5 BEM, plus the 0.01 BEM protocol fee, the processor's OKB tape-out fee and gas.")}
         </p>
 
         {account ? (
@@ -192,6 +202,7 @@ export default function ProcessorClient({ deployed = null, replacementMode = fal
           <span>{t("晶体管合约：", "Transistors: ")}<code>{created.transistors}</code></span>
           {created.created && <span>{t("创建日期：", "Created: ")}{created.created}</span>}
           <a className="link" href={txUrl(created.tx)} target="_blank" rel="noreferrer">{t("查看创建交易", "See the creation transaction")}</a>
+          {preset === "research" && <a className="link" href={`/tapeout?brain=flyone&processor=${created.circuits}`}>{t("用这个处理器流片 337 门科研大脑 →", "Tape out the 337-gate research brain with this processor →")}</a>}
           {!out && <a className="link" href="?replace=1">{t("创建替代处理器", "Create a replacement processor")}</a>}
         </div>
       )}

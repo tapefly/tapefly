@@ -7,7 +7,6 @@
 import Link from "next/link";
 import { useLang } from "./i18n/client";
 import WorkshopHeroDemo from "./WorkshopHeroDemo";
-import HomePlayModes from "./HomePlayModes";
 import ContinueWorkshop from "./ContinueWorkshop";
 import { PARTS } from "@/sim/workshop/parts";
 import { WLEVELS } from "@/sim/workshop/levels";
@@ -23,25 +22,23 @@ export default function HomeArena({ circuitId, chainLive, officialGates }: { cir
     <div className="home2">
       <section className="home2-hero page">
         <div className="home2-copy">
-          <p className="kicker">{t("TapeFly 工坊 · 物理搭建 × 神经接线", "TapeFly Workshop · build physics, wire a brain")}</p>
-          <h1>{t("拼一只机器果蝇，接出它的大脑。", "Build a robot fly. Wire its brain.")}</h1>
+          <p className="kicker">{t("TapeFly 远征 · 拼装 × 接线 × 机械蛛母", "TapeFly expedition · build, wire, Broodmother")}</p>
+          <h1>{t("一只果蝇闯三间房，最后一间是 Boss。", "One fly, three rooms, a boss at the end.")}</h1>
           <p className="lede">{t(
-            <>翅膀装在哪、配重加多少、眼睛接到哪只翅膀，都会改变它怎么飞。松开手，看它在关卡里自己找糖、躲开墙和逃过蜘蛛。</>,
-            <>Where the wings sit, how much ballast you add and which wing an eye controls all change how it flies. Let go and watch it find sugar, avoid walls and escape spiders on its own.</>
+            <>搭身体、把感官接进 NAND 大脑、放飞。你不操纵它：它按你接的逻辑飞。被抓了？慢动作回放会告诉你该改哪根线，三秒重飞。免费游玩，连接钱包即可开始。</>,
+            <>Build the body, wire its senses into a NAND brain, let it go. You do not steer it — it flies your logic. Caught? A slow-motion replay shows the one wire to change, and you re-fly in three seconds. Free to play: connect a wallet to start.</>
           )}</p>
           <div className="row home2-cta">
-            <Link className="btn primary big" href="/workshop">{t("开始造果蝇 →", "Build a fly →")}</Link>
+            <Link className="btn primary big" href="/run">{t("立即开始远征 →", "Play the expedition →")}</Link>
             <ContinueWorkshop />
-            <a className="btn" href="#how">{t("30 秒看懂玩法", "How it plays, in 30 s")}</a>
           </div>
-          <p className="home2-free">{t("免费试玩 · 不用钱包 · 不用注册", "Free to play · no wallet · no sign-up")}</p>
+          <p className="home2-free">{t("免费试玩 · 需连接钱包（持有 1 BEM） · 不用注册", "Free to play · wallet required (hold 1 BEM) · no sign-up")}</p>
         </div>
         <div className="home2-stage">
           <WorkshopHeroDemo />
         </div>
       </section>
 
-      <HomePlayModes />
 
       <section id="how" className="page home2-sec">
         <h2>{t("一局怎么玩", "How a run works")}</h2>
@@ -125,7 +122,7 @@ export default function HomeArena({ circuitId, chainLive, officialGates }: { cir
 
       <section className="page home2-end">
         <h2>{t("不用懂电路，先让它飞起来。", "You do not need to know circuits. Make it fly first.")}</h2>
-        <Link className="btn primary big" href="/workshop">{t("开始造果蝇 →", "Build a fly →")}</Link>
+        <Link className="btn primary big" href="/run">{t("立即开始远征 →", "Play the expedition →")}</Link>
       </section>
     </div>
   );
