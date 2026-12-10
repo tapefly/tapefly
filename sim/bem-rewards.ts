@@ -10,8 +10,9 @@
      - per-wallet daily run count + total BEM caps (persisted)
      - IP + wallet rate limits (see claim-rate-limit)
      - on-chain maxPerClaim / maxPerUser / maxTotal (contract)
-   This is the "soft" model: it bounds a farmer but does not prove the run was
-   won by a human. A full input-log replay is the harder upgrade.
+   This is the "soft" layer: it bounds a farmer but does not prove a human
+   played. The hard layer is the action-log replay in sim/expedition/replay.ts;
+   the voucher route requires its proof before signing anything.
 */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";

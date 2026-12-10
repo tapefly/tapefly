@@ -1,8 +1,8 @@
 {
   "name": "tapefly",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "private": true,
-  "description": "TAPEFLY — today's fly, the same one for everyone. Its whole brain is 50 NAND gates, and every tick is sealed.",
+  "description": "TapeFly \u2014 a fruit fly with a real NAND brain. Deterministic simulation, full action-log replay, and BEM clear rewards on X Layer.",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

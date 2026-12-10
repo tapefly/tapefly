@@ -59,6 +59,11 @@ supported as an alternate host but is not the production deployment.
 
 ## Environment variables
 
+The complete, current list lives in [`.env.example`](./.env.example). Reward-specific
+variables (`NEXT_PUBLIC_BEMCLAIM_CONTRACT`, `TAPEFLY_CLAIM_SIGNER_KEY`,
+`TAPEFLY_BEM_REWARD_SECRET`, `TAPEFLY_BEM_DATA_DIR`, BEM gate and cap settings) are documented
+there; keep the signer key and HMAC secret in the process environment only.
+
 | Name | Needed | What it does |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | recommended in production | Public address used by share cards and the sitemap |

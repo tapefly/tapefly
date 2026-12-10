@@ -1,1 +1,0 @@
-The official fifty gate brain is live on X Layer through TapeFly's public processor. Its three hundred fifty bytes are stored on chain. Anyone can call the free read only eval function and compare every answer. You do not need to trust our dashboard. You can verify the circuit yourself.

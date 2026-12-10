@@ -43,5 +43,10 @@
   "legacyTapeflyProcessor": "0xdE64a1584D6389D27318239DC5d6f58b0AeD52A3",
   "legacyTapeflyTransistors": "0xbdf03F98CA1d348e80d8f24cd8bf5720C94c504A",
   "legacyTapeflyProcessorTx": "0x13791b6c62ffc6acba3d31e94d4f2012f64323fd4c8ba7dd6390248f2e8cbf62",
-  "legacyTapeflyProcessorNote": "The first TapeFly processor is unusable because its mintPrice was entered as 1e12 raw BEM units, or 10,000 BEM per NAND."
+  "legacyTapeflyProcessorNote": "The first TapeFly processor is unusable because its mintPrice was entered as 1e12 raw BEM units, or 10,000 BEM per NAND.",
+  "bemClaimContract": "0x087cca8DB0B6D1c17Ba837e2629127A2C3D3d0cF",
+  "bemToken": "0x60e62efa9405d6873c5deabd4e6cc91c25363952",
+  "bemMaxPerClaim": "300000000",
+  "bemMaxPerUser": "500000000",
+  "bemMaxTotal": "10000000000"
 }
