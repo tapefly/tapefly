@@ -32,7 +32,7 @@ export default function HomeArena({ circuitId, chainLive, officialGates }: { cir
             <Link className="btn primary big" href="/run">{t("立即开始远征 →", "Play the expedition →")}</Link>
             <ContinueWorkshop />
           </div>
-          <p className="home2-free">{t("免费试玩 · 需连接钱包（持有 1 BEM） · 不用注册", "Free to play · wallet required (hold 1 BEM) · no sign-up")}</p>
+          <p className="home2-free">{t("免费试玩 · 通关领 BEM 需持有 1 BEM · 不用注册", "Free to play · hold 1 BEM to earn BEM on a clear · no sign-up")}</p>
         </div>
         <div className="home2-stage">
           <WorkshopHeroDemo />

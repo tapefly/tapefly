@@ -49,6 +49,8 @@ TapeFly 把一张 [TapeOut](https://tapefly.xyz/tapeout) 电路变成了一个�
 
 TapeFly 回答两个问题。
 
+**游戏本身免费。** 所有模式都可以不连钱包直接玩；X Layer 上持有 1 BEM 只是让 `/run` 这一局**有领奖资格**，两边的游玩体验完全一样。
+
 **链上电路到底拿来干什么？** TapeOut 把 NAND 门变成了链上资产。但大多数人不会设计门级电路，而一张只用来挖矿的电路，也没有理由变得更好。TapeFly 给了电路三样它原本没有的东西：
 
 | | TapeFly 补上了什么 | 在哪里 |
@@ -190,7 +192,7 @@ sequenceDiagram
 | 每钱包每天 BEM | 1.5（`TAPEFLY_BEM_DAILY_WALLET`） |
 | 每钱包累计 BEM | 5（`TAPEFLY_BEM_TOTAL_WALLET`） |
 | 局时 | 至少 180 秒，最多 6 小时（`TAPEFLY_BEM_MIN_RUN_SEC`、`TAPEFLY_BEM_MAX_RUN_SEC`） |
-| 谁能玩奖励局 | 持有 ≥ 1 BEM（`TAPEFLY_BEM_GATE=bem`、`TAPEFLY_BEM_GATE_MIN`）；也支持 `passport` 和 `none` |
+| 谁能玩奖励局 | 任何人都能免费玩；奖励局需要持有 ≥ 1 BEM（`TAPEFLY_BEM_GATE=bem`、`TAPEFLY_BEM_GATE_MIN`）；也支持 `passport` 和 `none` |
 | 防篡改 | 危险 0 的胜利改标成危险 5，重放会直接输；验证过的胜利不能被覆盖；服务器私钥和合约 `signer()` 不一致时拒绝签发 |
 | 合约 | [`contracts/src/TapeFlyBEMClaim.sol`](./contracts/src/TapeFlyBEMClaim.sol)：EIP-712、可暂停、防重入、owner 可随时下调的硬上限 |
 

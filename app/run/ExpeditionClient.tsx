@@ -546,13 +546,16 @@ export default function ExpeditionClient() {
 
     const beginRun = () => {
       if (startedRef.current) return;
-      // Enter/Space must not bypass the gate: no wallet, or a wallet the server
-      // turned down, means there is no ticket and nothing to claim.
-      if (!canStartRef.current) return;
-      startedRef.current = true;
-      setStarted(true);
-      briefUntilRef.current = performance.now() + BRIEF_SEC * 1000;
-      setBriefing(briefOf(stateRef.current.wave));
+      // Enter/Space starts the reward run when eligible; otherwise a free run.
+      // A free run has no ticket and no claim, so the gate cannot be bypassed.
+      if (canStartRef.current) {
+        startedRef.current = true;
+        setStarted(true);
+        briefUntilRef.current = performance.now() + BRIEF_SEC * 1000;
+        setBriefing(briefOf(stateRef.current.wave));
+      } else {
+        handleFreeStart();
+      }
     };
 
     const briefOf = (wave: number) => {
@@ -900,6 +903,15 @@ export default function ExpeditionClient() {
     setBriefing(zh ? { title: w1.titleZh, brief: w1.briefZh } : { title: w1.titleEn, brief: w1.briefEn });
   };
 
+  /** Play without a wallet and without a reward: no server call, no ticket, no claim. */
+  const handleFreeStart = () => {
+    startedRef.current = true;
+    setStarted(true);
+    briefUntilRef.current = performance.now() + BRIEF_SEC * 1000;
+    const w1 = getWaveSpec(1, stateRef.current.waveMode);
+    setBriefing(zh ? { title: w1.titleZh, brief: w1.briefZh } : { title: w1.titleEn, brief: w1.briefEn });
+  };
+
   const handleDraftPick = (index: number) => {
     applyDraftPick(stateRef.current, index);
     audioRef.current?.ui(index >= 0 ? "pick" : "deny");
@@ -1115,6 +1127,7 @@ export default function ExpeditionClient() {
           </ul>
         </div>
         <div className="run-gate-cta">
+          {/* Two explicit paths: playing is free; only the reward needs a wallet. */}
           <button
             type="button"
             className="ws-go"
@@ -1127,12 +1140,15 @@ export default function ExpeditionClient() {
             {!wallet
               ? connecting
                 ? (zh ? "正在唤起钱包…" : "Opening your wallet…")
-                : (zh ? "连接钱包 →" : "Connect wallet →")
+                : (zh ? "连接钱包 · 通关领 BEM →" : "Connect wallet · earn BEM →")
               : registering
                 ? (zh ? "校验钱包中…" : "Checking this wallet…")
                 : gateError
-                  ? (zh ? "这个钱包暂时不能玩" : "This wallet cannot play yet")
-                  : (zh ? "开始远征 →" : "Start expedition →")}
+                  ? (zh ? "这个钱包不能领 BEM" : "This wallet is not reward-eligible")
+                  : (zh ? "开始远征 · 领 BEM →" : "Start expedition · earn BEM →")}
+          </button>
+          <button type="button" className="run-btn run-free-start" onClick={handleFreeStart}>
+            {zh ? "免费玩（无 BEM 奖励）→" : "Play free (no BEM reward) →"}
           </button>
           {wallet && (
             <p className="fine">
@@ -1144,8 +1160,8 @@ export default function ExpeditionClient() {
             <details className="run-wallet-help" open={hasWalletProvider === false || !!walletError}>
               <summary>
                 {hasWalletProvider === false
-                  ? (zh ? "这个浏览器里没有钱包" : "No wallet in this browser")
-                  : (zh ? "连接不上？看这里" : "Can't connect? Check here")}
+                  ? (zh ? "想领 BEM？这个浏览器里没有钱包" : "Want BEM? No wallet in this browser")
+                  : (zh ? "领 BEM 时连不上？看这里" : "Can't connect for rewards? Check here")}
               </summary>
               <p>
                 {zh
@@ -1186,7 +1202,7 @@ export default function ExpeditionClient() {
                 const need = gateError.match(/hold at least ([0-9.]+) BEM.*you have ([0-9.]+)/i);
                 if (need) {
                   return zh
-                    ? `钱包已连接，但需要持有至少 ${need[1]} BEM 才能开局（当前 ${need[2]}）。BEM 是持仓门槛，不会被扣除。`
+                    ? `钱包已连接，但需要持有至少 ${need[1]} BEM 才能领奖（当前 ${need[2]}）。BEM 只是持仓门槛，不会扣；不领奖可以免费玩。`
                     : gateError;
                 }
                 if (/could not read|rpc|balance/i.test(gateError)) {
@@ -1200,10 +1216,10 @@ export default function ExpeditionClient() {
             {canStart
               ? (zh ? "回车或空格也可以开始" : "Enter or Space also starts")
               : !wallet
-                ? (zh ? "点上面的按钮连接钱包；钱包里要有 1 BEM 才能开局" : "Tap the button above to connect; the wallet must hold 1 BEM")
+                ? (zh ? "免费玩不需要钱包；想领 BEM 才需要持有 1 BEM 的钱包" : "Free play needs no wallet; earning BEM requires a wallet holding 1 BEM")
                 : zh
-                  ? "需要一个持有 1 BEM 以上的钱包才能开始"
-                  : "A wallet holding at least 1 BEM is required to play"}
+                  ? "这个钱包不能领 BEM；你仍然可以免费玩"
+                  : "This wallet is not reward-eligible; you can still play free"}
           </p>
         </div>
         </>

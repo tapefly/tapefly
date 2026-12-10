@@ -216,7 +216,7 @@ export default function TapeOutModal({ state, lang, runId, runToken, replayToken
         </div>
 
         <div className="run-modal-actions">
-          {victory && !brain.mismatch && !rewardOpen && (
+          {victory && runToken && replayToken && !brain.mismatch && !rewardOpen && (
             <button type="button" className="run-btn primary" onClick={() => setRewardOpen(true)}>
               {t("领取通关 BEM 奖励", "Claim Clear BEM Reward")}
             </button>

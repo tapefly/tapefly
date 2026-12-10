@@ -49,6 +49,8 @@ It is also a complete, MIT‑licensed toolkit for the next team that wants to pu
 
 TapeFly answers two questions.
 
+**Playing is free.** Every mode works without a wallet. Holding 1 BEM on X Layer only makes a `/run` eligible for the BEM clear reward — the game itself is exactly the same either way.
+
 **What is an on-chain circuit for?** TapeOut turned NAND gates into on-chain assets. Most people cannot design a gate-level circuit, and a circuit whose only job is to mine has no reason to be good. TapeFly gives a circuit three things it lacked:
 
 | | What TapeFly adds | Where it lives |
@@ -190,7 +192,7 @@ sequenceDiagram
 | BEM per wallet per day | 1.5 (`TAPEFLY_BEM_DAILY_WALLET`) |
 | BEM per wallet, lifetime | 5 (`TAPEFLY_BEM_TOTAL_WALLET`) |
 | Run length | at least 180 s, at most 6 h (`TAPEFLY_BEM_MIN_RUN_SEC`, `TAPEFLY_BEM_MAX_RUN_SEC`) |
-| Who may play for rewards | holds ≥ 1 BEM (`TAPEFLY_BEM_GATE=bem`, `TAPEFLY_BEM_GATE_MIN`); `passport` and `none` also supported |
+| Who may play for rewards | anyone can play for free; a reward-eligible run needs ≥ 1 BEM (`TAPEFLY_BEM_GATE=bem`, `TAPEFLY_BEM_GATE_MIN`); `passport` and `none` also supported |
 | Tampering | a danger‑0 win relabelled danger‑5 loses on replay; a verified victory cannot be overwritten; a voucher is refused if the server key and the contract's `signer()` differ |
 | Contract | [`contracts/src/TapeFlyBEMClaim.sol`](./contracts/src/TapeFlyBEMClaim.sol): EIP-712, pausable, re-entrancy guarded, hard caps the owner can lower at once |
 

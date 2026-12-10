@@ -1708,3 +1708,6 @@
   border: 1px solid var(--run-wire);
   touch-action: manipulation;
 }
+
+/* free play sits next to the reward path; it must look clearly optional */
+.run-gate-cta .run-free-start { margin-top: 10px; background: transparent; border-color: var(--run-wire); color: var(--run-chalk); }

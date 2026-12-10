@@ -78,7 +78,7 @@ export function SiteNav({ here }: { here?: string }) {
             </Link>
           ))}
         </nav>
-        <Link href="/run" className="nav-cta">{t("开始远征（免费领 BEM）", "Play & earn BEM")}</Link>
+        <Link href="/run" className="nav-cta">{t("开始远征（通关领 BEM）", "Play & earn BEM")}</Link>
         <LangToggle />
       </div>
     </header>
