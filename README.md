@@ -1,269 +1,331 @@
 <div align="center">
-  <a href="https://tapefly.xyz"><img src="./app/icon.svg" width="96" alt="TapeFly"></a>
-  <h1>TapeFly</h1>
-  <p><strong>A fruit fly with a real NAND brain. Players build it, fly it, tape it out — and a clear run pays BEM.</strong></p>
-  <p>Deterministic engine · Full action-log replay · Verified X Layer circuit</p>
-  <p>
-    <a href="https://tapefly.xyz"><strong>Play</strong></a> ·
-    <a href="https://tapefly.xyz/docs">Docs</a> ·
-    <a href="https://tapefly.xyz/records">Player records</a> ·
-    <a href="https://tapefly.xyz/tapeout">TapeOut</a> ·
-    <a href="https://tapefly.xyz/agents">Agent API</a>
-  </p>
-  <p>
-    <a href="https://github.com/tapefly/tapefly/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tapefly/tapefly/ci.yml?branch=main&label=CI" alt="CI"></a>
-    <img src="https://img.shields.io/badge/tests-290%2F290-2ea44f" alt="290 tests passing">
-    <img src="https://img.shields.io/badge/node-22-339933?logo=node.js&logoColor=white" alt="Node 22">
-    <img src="https://img.shields.io/badge/chain-X%20Layer%20196-7c5cff" alt="X Layer 196">
-    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
-  </p>
-  <p><b>Language / 语言:</b> <a href="#english">English</a> · <a href="#chinese">中文</a></p>
+
+<a href="https://tapefly.xyz"><img src="./docs/assets/readme/banner.svg" alt="TapeFly — a fruit fly whose entire brain is 50 NAND gates" width="100%"></a>
+
+<h3>Give an on-chain circuit a job. Check every decision it makes.</h3>
+
+<p>
+<a href="https://tapefly.xyz/run"><b>Play</b></a> ·
+<a href="https://tapefly.xyz/workshop">Workshop</a> ·
+<a href="https://tapefly.xyz/tapeout">Verify on X Layer</a> ·
+<a href="https://tapefly.xyz/agents">Agent API</a> ·
+<a href="https://tapefly.xyz/docs">Docs</a> ·
+<a href="./README.zh-CN.md">中文</a>
+</p>
+
+<p>
+<a href="https://github.com/tapefly/tapefly/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tapefly/tapefly/ci.yml?branch=main&label=CI" alt="CI"></a>
+<a href="https://tapefly.xyz/tapeout"><img src="https://img.shields.io/badge/X%20Layer-circuit%20%231%20·%204096%2F4096-7c5cff" alt="X Layer circuit #1, 4096/4096 answers verified"></a>
+<a href="https://tapefly.xyz/api/v1/health"><img src="https://img.shields.io/badge/live-API-10b981" alt="Live API"></a>
+<img src="https://img.shields.io/badge/tests-290%2F290-2ea44f" alt="290 tests passing">
+<img src="https://img.shields.io/badge/node-22-339933?logo=node.js&logoColor=white" alt="Node 22">
+<a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
 </div>
-
-<a id="english"></a>
-
-## English
-
-### What TapeFly is
-
-TapeFly turns a NAND circuit into a game character. Six senses become a 12-bit input; a 50-gate brain returns a move plus an escape reflex. The input space is exactly 4,096 words, so every possible decision can be verified in one pass — there is no hidden model.
-
-The official brain is taped out on X Layer through TapeOut's factory. Its bytes are committed and all 4,096 answers are checked through the chain's free read-only `eval`. Players can design their own brain, watch deterministic daily runs, race a friend, tape a circuit out, and — in the 12-wave expedition — clear a run for a BEM reward.
-
-**Status (9 December 2026):** the site is live at [tapefly.xyz](https://tapefly.xyz). Most pages are wallet-free; the `/run` expedition requires a wallet holding **1 BEM** on X Layer (holding only — it is not spent). BEM rewards are funded by a prize pool, not minted.
-
-### What was added in December 2026
-
-| Feature | What it does |
-|---|---|
-| `/run` expedition | 12 waves, a mid-run boss and the final MATRIARCH-08. Pick upgrades between waves; die and refit from the wave you fell on. |
-| Brain pilot | Let your NAND circuit fly the fly, or take over at any moment with `E`. The chosen brain and every switch are recorded in the run log. |
-| BEM clear rewards | Server-replayed victories pay BEM from a funded contract via EIP-712 vouchers. The client never chooses the amount. |
-| `/records` | Public player records: verified wins, self-reported defeats, kills, time and BEM paid. |
-| Mobile UX | Foldable brain panel, thumb controls, full-screen mode, and wallet onboarding for in-app browsers. |
-| Contracts | `TapeFlyBEMClaim.sol` with hard on-chain caps (`maxPerClaim`, `maxPerUser`, `maxTotal`). |
-
-### Product surface
-
-| Route | Purpose |
-|---|---|
-| `/` | Today's dish: eight flies, one brain, deterministic from the UTC date |
-| `/run` | 12-wave expedition with upgrades, refit-on-death and BEM clear rewards |
-| `/workshop`, `/workshop/gallery` | Build the fly, wire its senses, publish a design |
-| `/build` | Rule editor → compiler → TapeOut-compatible NAND bytes |
-| `/play` | Brain School: learn to read a circuit |
-| `/brawl`, `/vs` | 1v1 auto ranking and two-player deterministic challenge |
-| `/board` | Seven-day season board; scores are recomputed from circuits |
-| `/tapeout` | Buy NAND, tape out, verify bytes and all 4,096 answers |
-| `/verify`, `/proof`, `/calibrate` | Rebuild a transcript, inspect the proof, compare brains |
-| `/lineage` | Champions and optional on-chain anchors |
-| `/records` | Player and per-run records |
-| `/agents` | Open JSON API for outside agents |
-
-### How a clear reward works
-
-1. A wallet holding at least **1 BEM** on X Layer starts a run. The server registers a `runId` and a signed ticket containing that run's seed.
-2. The client records every input and discrete action (draft, shop, dash, wave, retry, pilot switch, loaded brain) as a compact base64url log.
-3. On victory, the server **re-runs the log through its own engine** and only issues a replay proof when the engine reaches `VICTORY` on its own. Console-edited state cannot survive this.
-4. The payout is a HMAC-weighted share of the **live prize pool** — 1% / 3% / 8%, multiplied by the danger bonus — then clamped to both the contract's `maxPerClaim` (3 BEM) and the actual pool balance. An empty pool refuses to sign.
-5. An EIP-712 voucher is signed server-side and redeemed on-chain by `TapeFlyBEMClaim`.
-
-Honest limits: the 1 BEM requirement is an **economic** gate, not identity; defeats are self-reported in records because a loss cannot be replay-proven; the reward contract is deployed but **not audited**; the pool size determines the payout, so a small pool pays a tiny reward. Per-wallet caps are 3 runs/day, 1.5 BEM/day and 5 BEM lifetime.
-
-| Item | Value |
-|---|---|
-| BEM token (X Layer) | `0x60e62efa9405d6873c5deabd4e6cc91c25363952` (8 decimals) |
-| Reward contract | `0x087cca8DB0B6D1c17Ba837e2629127A2C3D3d0cF` |
-| Chain | X Layer mainnet, chain ID 196, RPC `https://rpc.xlayer.tech` |
-| Gate | 1 BEM held, not spent |
-
-### On-chain proof snapshot
-
-| Property | Verified value |
-|---|---|
-| Brain profile | `FFW-NAND/1` |
-| Inputs → outputs | `12 → 3` |
-| NAND gates | `50` |
-| Circuit depth | `9` |
-| Serialized size | `350 bytes` |
-| Netlist SHA-256 | `a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd` |
-| On-chain circuit | X Layer circuit **#1** on TapeFly's public processor |
-| Processor | `0x484f232CdDF96E57F40527D947cbB67eb99F5AB8` |
-| Tape-out transaction | `0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a` |
-| Exhaustive check | `4,096 / 4,096` answers identical |
-| Stored bytes | Identical |
-
-Reproduce it locally:
-
-```bash
-npm ci
-npm run verify:onchain
-```
-
-### Architecture
-
-```mermaid
-graph TD
-    S["12-bit sense word"] --> C["NAND circuit (50 gates)"]
-    C --> A["Move + escape reflex"]
-    A --> E["Integer-only deterministic engine"]
-    E --> H["SHA-256 tick chain"]
-    H --> R["Replayable transcript"]
-
-    P["Player rules"] --> K["Rule compiler"]
-    K --> V["Exhaustive 4,096-input equivalence"]
-    V --> B["TapeOut netlist bytes"]
-    B --> T["TapeOut processor on X Layer"]
-    T --> Q["Circuit NFT + free eval"]
-
-    L["Action log"] --> RR["Server replay"]
-    RR --> W["Victory proof"]
-    W --> VOU["EIP-712 BEM voucher"]
-    VOU --> CL["TapeFlyBEMClaim contract"]
-```
-
-### Quick start
-
-Requires **Node.js 22**. Contract tests also require Foundry.
-
-```bash
-npm ci
-npm run dev          # http://localhost:3000
-```
-
-```bash
-npm run typecheck    # tsc --noEmit
-npm test             # 290 tests
-npm run check        # everything CI runs, plus build
-npm run contracts:test
-npm run verify:onchain
-```
-
-Production is a single Node process (see [DEPLOY.md](./DEPLOY.md)). Do not use cluster mode: the reward ledger is process-local and file-backed.
-
-### Configuration
-
-All variables are optional for local play. Copy [.env.example](./.env.example) as a starting point.
-
-| Variable | Purpose |
-|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Public site URL for share cards and sitemap |
-| `NEXT_PUBLIC_BEMCLAIM_CONTRACT` | Deployed reward contract address |
-| `TAPEFLY_CLAIM_SIGNER_KEY` | Private key used to sign vouchers (server only; never commit) |
-| `TAPEFLY_BEM_REWARD_SECRET` | HMAC secret for amount rolls (server only; never commit) |
-| `TAPEFLY_BEM_DATA_DIR` | Directory for the reward ledger |
-| `TAPEFLY_BEM_GATE` | `bem`, `passport`, or `none` (default `bem`) |
-| `TAPEFLY_BEM_GATE_MIN` | Minimum BEM balance to start (default `100000000` = 1 BEM) |
-| `TAPEFLY_BEM_MIN_RUN_SEC`, `TAPEFLY_BEM_MAX_RUN_SEC` | Run duration window |
-| `WORKSHOP_DATA_DIR` | Directory for published workshop designs |
-
-### Repository map
-
-```text
-app/          Next.js pages, API routes and UI components
-sim/          deterministic engine, circuits, compiler, ledgers, replay and rewards
-contracts/    Solidity claim, Passport and circuit contracts with Foundry tests
-tests/        engine, circuit, replay, reward, route and chain-format tests
-scripts/      replay, lineage, board, calibration and tape-out tools
-config/       committed processor and circuit proof
-docs/         architecture, protocol, design and submission research
-challengers/  public brains and frozen season records
-anchors/      optional daily lineage anchors
-```
-
-### Verification boundaries
-
-The on-chain check proves the deployed circuit came from the committed bytes and returns the same three-bit answer for every possible 12-bit input. It does **not** prove a biological connectome, scientific validity, a third-party certification, or any financial value. The replay proof proves the logged inputs produced a victory under the stock rules; it does not prove a human played. These limits are deliberate — a smaller true claim is more useful than a larger unverifiable one.
-
-### Contributing
-
-Contributions are welcome: [CONTRIBUTING.md](./CONTRIBUTING.md), [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md), [SECURITY.md](./SECURITY.md), [CHANGELOG.md](./CHANGELOG.md), [issues](https://github.com/tapefly/tapefly/issues).
-
-To submit a brain, add a rule program or netlist JSON under `challengers/<github-handle>/<name>.json` and open a PR; CI recomputes every score from the circuit.
-
-### Team and license
-
-Independent project by **Richard**, built for the TapeOut ecosystem. TapeFly is not an official TapeOut, OKX or X Layer product. [MIT](./LICENSE).
 
 ---
 
-<a id="chinese"></a>
+TapeFly turns a [TapeOut](https://tapefly.xyz/tapeout) circuit into a living game character. The fly's brain is a 50‑gate NAND netlist. Every decision it can ever make fits in a 4,096‑row table. The same 350 bytes run in your browser and as circuit #1 on X Layer, and anyone can check every answer through free, read‑only calls.
 
-## 中文
+It is also a complete, MIT‑licensed toolkit for the next team that wants to put circuits into games: a rules‑to‑NAND compiler, a register‑aware workshop compiler, exhaustive verification, TapeOut byte export, a deterministic replay engine and an anti‑farm reward layer.
 
-### TapeFly 是什么
+## Contents
 
-TapeFly 把 NAND 电路变成游戏角色。六路感官编成 12 位输入，50 门大脑输出一个移动方向加一个逃逸反射。输入空间只有 4,096 种，因此可以穷举验证每一个决策——背后没有黑箱模型。
+- [Why TapeFly exists](#why-tapefly-exists)
+- [At a glance](#at-a-glance)
+- [Verify it yourself in one command](#verify-it-yourself-in-one-command)
+- [What you can play](#what-you-can-play)
+- [How it works](#how-it-works)
+- [Build on TapeFly](#build-on-tapefly)
+- [On-chain addresses](#on-chain-addresses)
+- [Run, test and deploy](#run-test-and-deploy)
+- [Enter a brain](#enter-a-brain)
+- [What the proofs do and do not establish](#what-the-proofs-do-and-do-not-establish)
+- [Roadmap](#roadmap)
+- [Repository map](#repository-map)
 
-官方大脑已经在 X Layer 上通过 TapeOut 工厂流片：链上字节固定，4,096 个答案全部通过只读 `eval` 核对。玩家可以自己设计大脑、看确定性的每日对局、和朋友对战、把电路流片；在 12 波远征里通关还能领取 BEM 奖励。
+## Why TapeFly exists
 
-**当前状态（2026-12-09）**：站点运行在 [tapefly.xyz](https://tapefly.xyz)。大部分页面不需要钱包；`/run` 远征需要 X Layer 上持有 **1 BEM** 的钱包（只是持仓，不会扣掉）。BEM 奖励来自奖池，不新铸造代币。
+TapeFly answers two questions.
 
-### 2026 年 12 月新增
+**What is an on-chain circuit for?** TapeOut turned NAND gates into on-chain assets. Most people cannot design a gate-level circuit, and a circuit whose only job is to mine has no reason to be good. TapeFly gives a circuit three things it lacked:
 
-| 功能 | 作用 |
+| | What TapeFly adds | Where it lives |
+|---|---|---|
+| **A reason to exist** | It is a character's brain. It flies a fruit fly through a roguelike, a physics workshop and a fighting arena. | `/run`, `/workshop`, `/brawl` |
+| **A score** | The same interface, level and physics let brains be compared. How far it flies and how often it wins can be replayed by anyone. | `sim/expedition`, `sim/arena.ts` |
+| **A cost** | Taping out burns one NAND per gate. Fewer gates means a cheaper tape-out and a better rank (gates × depth³). | `/tapeout`, `sim/tapeout.ts` |
+
+**Can an AI decision be checked instead of trusted?** A large model has billions of parameters and its constraints live in a prompt that can be rewritten. TapeFly goes the other way: make the brain small enough to enumerate. Twelve input bits give exactly 4,096 situations. Every answer is public, the bytes are immutable once taped out, and the chain answers every question for free.
+
+## At a glance
+
+| Property | Value |
 |---|---|
-| `/run` 远征 | 12 波虫潮、中期首领和最终机械蛛母；波间升级，死亡后从本波整备重来 |
-| 大脑驾驶 | 让 NAND 电路替你飞，随时按 `E` 接管；选了哪颗大脑、何时切换都会写进日志 |
-| BEM 通关奖励 | 服务端重放确认胜利后，用 EIP-712 凭据从合约发 BEM；金额由服务器算，客户端说了不算 |
-| `/records` | 公开战绩：已验证通关、自报失败、击杀、时长、已发 BEM |
-| 手机端 | 可收纳大脑面板、摇杆与动作键、全屏模式，以及钱包 App 内浏览器的连接引导 |
-| 合约 | `TapeFlyBEMClaim.sol`，链上硬上限 `maxPerClaim` / `maxPerUser` / `maxTotal` |
+| Official brain | `FFW-NAND/1` · 50 NAND gates · depth 9 · 12 → 3 bits · no memory cells |
+| Encoded size | 350 bytes · SHA-256 `a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd` |
+| On-chain check | X Layer circuit #1 · stored bytes identical · `eval` answers 4,096 / 4,096 identical |
+| Ranking cost | gates × depth³ = **36,450** |
+| Design space at this interface | 8<sup>4,096</sup> ≈ 10<sup>3,699</sup> possible brains |
+| Tape-out cost | NAND is 0.01 BEM on the TapeFly processor, so the official brain needs ≈ 0.5 BEM of NAND plus protocol and tape-out fees |
+| Brain pilot | one circuit decision every 6 engine ticks (10 per second), every gate's 0/1 shown live |
+| Action log | 5 bytes per step · 16 discrete operations · aim quantised to 1/64 world unit · deflate-compressed |
+| Workshop | 21 levels in 3 chapters + sandbox (4 arenas) · 14 part types · sequential circuits with registers |
+| Research brain | FlyWire-derived circuit, 337 gates, taped out on a research processor, 2,048 / 2,048 answers verified |
+| Quality gates | 30 test files · Foundry contract tests · CI re-asks every official circuit all 4,096 questions on chain |
 
-### 页面一览
+<table>
+<tr>
+<td width="50%"><img src="./docs/assets/screens/expedition-wave10.png" alt="Petri Expedition, wave 10: a mechanical fly against a swarm"></td>
+<td width="50%"><img src="./docs/assets/screens/expedition-sniper.png" alt="Petri Expedition: sniper lines and blade wings"></td>
+</tr>
+<tr>
+<td align="center"><sub>Petri Expedition · twelve waves of swarm, a NAND brain at the controls</sub></td>
+<td align="center"><sub>Every run is a pure function of seed and inputs, so it can be replayed</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="./docs/assets/readme/workshop-bench.jpg" alt="Workshop bench: parts, thrust-to-weight, balance and gate count"></td>
+<td width="50%"><img src="./docs/assets/readme/brain-brawl.jpg" alt="Brain Brawl: tactic chips priced in gates under a 16-gate budget"></td>
+</tr>
+<tr>
+<td align="center"><sub>Workshop · wiring compiles to real NAND gates, live gate count</sub></td>
+<td align="center"><sub>Brain Brawl · tactic chips are priced in gates ("bite" = 11)</sub></td>
+</tr>
+</table>
 
-`/` 每日培养皿 · `/run` 12 波远征 · `/workshop` 装配工坊 · `/build` 规则编译器 · `/play` 大脑学校 · `/brawl` `/vs` 对战 · `/board` 赛季榜 · `/tapeout` 流片验证 · `/verify` `/proof` `/calibrate` 证明与校准 · `/lineage` 传承 · `/records` 战绩 · `/agents` Agent API。
+## Verify it yourself in one command
 
-### 通关奖励怎么发
+```bash
+git clone https://github.com/tapefly/tapefly && cd tapefly
+npm ci
+npm run verify:onchain
+```
 
-1. X Layer 上持有至少 **1 BEM** 的钱包开局；服务端登记 `runId`，并签发包含本局 seed 的票据。
-2. 客户端把每一步输入和离散操作（选卡、购物、冲刺、开波、重来、切换大脑、载入哪颗大脑）记成紧凑的 base64url 日志。
-3. 胜利时服务端**用自己的引擎重放整局**，只有引擎自己走到 `VICTORY` 才发重放证明。控制台改状态没用。
-4. 金额是**当前奖池**的 HMAC 加权份额：1% / 3% / 8%，乘以危险加成，再夹在链上 `maxPerClaim`（3 BEM）和实际余额之间。池子为空就拒绝签名。
-5. 服务端签 EIP-712 凭据，玩家在链上用 `TapeFlyBEMClaim` 领取。
+The verifier reads `netlist(1)` from the TapeFly processor on X Layer, compares its SHA-256 with the committed 350 bytes, then calls `eval(1, input)` for all 4,096 possible inputs and compares each answer with the rules. It needs no wallet, private key, token or account.
 
-诚实边界：1 BEM 是**经济门槛**，不是身份认证；失败只做自报记录（服务端无法证明"真的输了"）；奖励合约已部署但**未经审计**；奖池多大就发多少，池子小奖励就很小。每钱包上限：每天 3 局、每天 1.5 BEM、终身 5 BEM。
+`npm run judge:check` runs the content check, type check, every test, the ledger, board, anchor and arena checks, and a production build in one go.
 
-| 项目 | 值 |
+<details>
+<summary><b>What the 350 bytes look like</b></summary>
+<br>
+<img src="./docs/assets/readme/official-brain-bytes.jpg" alt="The official brain's 50 records: opcode 00 (NAND) followed by the two signals each gate reads">
+
+Each 7-byte record is one NAND gate: opcode `00`, then the two signals it reads. Signals 0 and 1 are constants, 2–13 are the fly's 12 input bits, and each gate adds one more signal. The last three gates are the answer.
+</details>
+
+## What you can play
+
+| Mode | Route | What it is | Where the circuit is |
+|---|---|---|---|
+| **Petri Expedition** | [`/run`](https://tapefly.xyz/run) | A roguelike: 12 waves, 11 fly strains, danger 0–5 (+8 % enemy HP and damage per level), final boss MATRIARCH‑08. Shop between waves, combine weapons, wire a NAND brain. | Press **E** or pick *Who flies: a NAND brain* and the circuit drives the fly. A cleared run's verified brain can be taped out directly from `/tapeout`. |
+| **Workshop** | [`/workshop`](https://tapefly.xyz/workshop) | Build a robot fly from parts on a grid. Wing placement, ballast and mass are real physics; parts snap on impact. | Every nerve compiles to NAND. Memory cells, toggles and a metronome make sequential circuits (reference solutions 8 gates / 1 state bit up to 23 gates / 4 state bits). Chip view lights up live; export Verilog and TapeOut bytes. |
+| **Brain Brawl** | [`/brawl`](https://tapefly.xyz/brawl) | 1v1 fights with wind-ups, shields, dodges and interrupts. 11 tactic chips, 6 body parts, 8 rivals, free practice, challenge links. | Chips are rules read top to bottom; the whole brain compiles to one netlist under a gate budget. Shared logic costs less. Write your own rules in [`/brawl/editor`](https://tapefly.xyz/brawl/editor). |
+| **Tape out** | [`/tapeout`](https://tapefly.xyz/tapeout) | Buy NAND, tape a brain out from your own wallet, then have the site ask the new circuit all 4,096 questions. | The circuit NFT is the brain itself. |
+| **Records** | [`/records`](https://tapefly.xyz/records) | Public ledger of runs. | Verified victories, self-reported defeats and BEM paid are listed separately. |
+| **Agents** | [`/agents`](https://tapefly.xyz/agents) | Open JSON API (`/api/v1/*`) so outside agents can design, fight and prove brains. | `npm run agent:demo`, `npm run agent:proof` |
+| **Research** | [`/research`](https://tapefly.xyz/research) | FlyOne lab: a circuit derived from the FlyWire fruit-fly connectome. | 337 gates, taped out, 2,048 / 2,048 answers verified. |
+
+The lab archive (`/forage`, `/vs`, `/board`, `/build`, `/lab`, `/play`, `/evo`, `/calibrate`, `/verify`, `/lineage`) keeps the original daily-dish experiment, the 64 × 64 calibration board and the browser transcript verifier.
+
+## How it works
+
+### 1. One netlist, two places
+
+A brain exists in exactly one form: a NAND netlist in TapeOut's byte format. The bytes that run in the game are the bytes stored on chain. There is no "game version" and "chain version".
+
+```mermaid
+flowchart LR
+    A["Rules · wiring · tactic chips"] --> B["Compiler<br/>sim/compile.ts · sim/workshop/compile.ts"]
+    B --> C["NAND netlist<br/>12 → 3 bits"]
+    C --> D{"Exhaustive check<br/>all 4,096 inputs"}
+    D -->|identical| E["TapeOut bytes<br/>7 bytes per gate"]
+    E --> F["Game engine<br/>evaluates gate by gate"]
+    E --> G["tapeout(bytes, 12, 3)<br/>X Layer · 1 NAND burned per gate"]
+    G --> H["Circuit NFT<br/>free read-only eval"]
+    H -. CI re-asks all 4096 questions .-> D
+```
+
+### 2. A deterministic engine anyone can replay
+
+The engine is a pure function of `(seed, options, inputs)`. It reads no clock, and all randomness comes from the seed. If you log every input, anyone can re-run the exact fight. The wire format lives in [`sim/expedition/action-log.ts`](./sim/expedition/action-log.ts):
+
+| Record | Layout | Size |
+|---|---|---|
+| `STEP` | flag byte (up · down · left · right · fire · autopilot · auto-aim) + `int16 aimX` + `int16 aimZ` | 5 bytes |
+| `ACTION` | `0x80 \| code` + arguments; 16 codes: dash, overclock, draft, wave, buy, combine, reroll ×2, sell, move, remove chip, lock, retry, brain pilot on/off, pick a brain, **upload a whole netlist** | 1 byte + args |
+| Player-built brain | the netlist itself, 4 bytes per gate | ≈ 200 bytes for 50 gates |
+| Log | `base64url([codec][records])`, codec 1 = deflate-raw | — |
+
+Aim is quantised to 1/64 world unit **before** it reaches the engine, so the browser and the server see the same number and a float printed by one runtime cannot drift in another.
+
+### 3. Rewards only for wins the server replays itself
+
+A client saying "I won" pays nothing. The server re-runs the whole log with the same engine and pays only for a victory it produced itself.
+
+```mermaid
+sequenceDiagram
+    actor P as Player
+    participant S as TapeFly server
+    participant C as TapeFlyBEMClaim (X Layer)
+    P->>S: start run (wallet)
+    S->>S: sybil gate: hold ≥ 1 BEM (read fails → deny)
+    S-->>P: run ticket (HMAC, binds wallet · runId · seed, 30 min)
+    P->>P: play; recorder logs every step and action
+    P->>S: action log
+    S->>S: replay the full run with the same engine
+    S-->>P: replay proof only on VICTORY (pins danger and seed)
+    P->>S: request voucher
+    S->>S: per-wallet caps · min run length · signer health
+    S-->>P: EIP-712 voucher (15 min deadline, one-time nonce)
+    P->>C: claim(voucher)
+    C->>C: maxPerClaim · maxPerUser · maxTotal
+    C-->>P: BEM
+```
+
+| Layer | Default (env var) |
 |---|---|
-| BEM 代币（X Layer） | `0x60e62efa9405d6873c5deabd4e6cc91c25363952`（8 位小数） |
-| 奖励合约 | `0x087cca8DB0B6D1c17Ba837e2629127A2C3D3d0cF` |
-| 链 | X Layer 主网，chain ID 196，RPC `https://rpc.xlayer.tech` |
-| 门槛 | 持有 1 BEM，不扣除 |
+| Amount | HMAC(runId) picks a tier: 70 % → 1 % of the pool, 25 % → 3 %, 5 % → 8 %; × (1 + 0.25 × danger); clamped to `maxPerClaim` and the pool |
+| Runs per wallet per day | 3 (`TAPEFLY_BEM_DAILY_RUNS`) |
+| BEM per wallet per day | 1.5 (`TAPEFLY_BEM_DAILY_WALLET`) |
+| BEM per wallet, lifetime | 5 (`TAPEFLY_BEM_TOTAL_WALLET`) |
+| Run length | at least 180 s, at most 6 h (`TAPEFLY_BEM_MIN_RUN_SEC`, `TAPEFLY_BEM_MAX_RUN_SEC`) |
+| Who may play for rewards | holds ≥ 1 BEM (`TAPEFLY_BEM_GATE=bem`, `TAPEFLY_BEM_GATE_MIN`); `passport` and `none` also supported |
+| Tampering | a danger‑0 win relabelled danger‑5 loses on replay; a verified victory cannot be overwritten; a voucher is refused if the server key and the contract's `signer()` differ |
+| Contract | [`contracts/src/TapeFlyBEMClaim.sol`](./contracts/src/TapeFlyBEMClaim.sol): EIP-712, pausable, re-entrancy guarded, hard caps the owner can lower at once |
 
-### 链上证明快照
+### 4. Gate count is cost, and smaller can be stronger
 
-官方大脑 `FFW-NAND/1`，12 输入 → 3 输出，**50 门 NAND**，深度 9，序列化 **350 字节**，SHA-256 `a7631170…443d4dd`，X Layer 电路 **#1**，处理器 `0x484f232C…99F5AB8`，交易 `0x1c295419…4e214a`，**4,096 / 4,096** 答案一致。本地复现：`npm ci && npm run verify:onchain`。
+Taping out burns one NAND per gate and NAND is bought with BEM, so a 17-gate brain costs about a third of a 50-gate one. TapeOut ranks circuits by gates × depth³. In an internal bot sweep of the expedition (12 runs per brain), a 17-gate brain reached wave 10.8 on average, further than the 50-gate official brain at 9.8. Compressing a brain without losing behaviour is a real design problem with a real payoff.
 
-### 本地开发
+## Build on TapeFly
 
-需要 **Node.js 22**；合约测试还需要 Foundry。
+Everything below is MIT licensed and tested. Take the piece you need.
+
+| You want | Start here |
+|---|---|
+| Rules → NAND, with a 4,096-input equivalence proof | [`sim/program.ts`](./sim/program.ts), [`sim/compile.ts`](./sim/compile.ts), [`sim/netlist.ts`](./sim/netlist.ts) |
+| Visual wiring → NAND with registers (stateful circuits) | [`sim/workshop/compile.ts`](./sim/workshop/compile.ts), [`sim/workshop/brain.ts`](./sim/workshop/brain.ts) |
+| TapeOut byte export and on-chain verification | [`sim/tapeout.ts`](./sim/tapeout.ts), [`scripts/tapeout.ts`](./scripts/tapeout.ts) |
+| A circuit driving a real-time game | [`sim/expedition/pilot.ts`](./sim/expedition/pilot.ts), [`sim/expedition/engine.ts`](./sim/expedition/engine.ts) |
+| Replayable action logs | [`sim/expedition/action-log.ts`](./sim/expedition/action-log.ts), [`sim/expedition/replay.ts`](./sim/expedition/replay.ts) |
+| Anti-farm on-chain rewards | [`sim/bem-rewards.ts`](./sim/bem-rewards.ts), [`contracts/src/TapeFlyBEMClaim.sol`](./contracts/src/TapeFlyBEMClaim.sol) |
+| A shared brain interface other apps can load | [`docs/tap/`](./docs/tap) · profiles `FLY-12x3/1` (foraging) and `DUEL-12x3/1` (fighting) |
+| An agent that designs and proves brains | [`docs/AGENTS.md`](./docs/AGENTS.md), `GET /api/v1/brawl`, `POST /api/v1/workshop/agent` |
+
+## On-chain addresses
+
+All on-chain features run on **X Layer mainnet (chain 196)**. The committed source of truth is [`config/tapeout.json`](./config/tapeout.json).
+
+| What | Address / transaction |
+|---|---|
+| TapeOut factory | [`0x1f09daefa827f02cbb40967cc91b259763760761`](https://www.oklink.com/xlayer/address/0x1f09daefa827f02cbb40967cc91b259763760761) |
+| TapeFly public processor | [`0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`](https://www.oklink.com/xlayer/address/0x484f232CdDF96E57F40527D947cbB67eb99F5AB8) |
+| Processor NAND (transistors) | [`0x23772dab67EE8293698E32AEeB685D49C9f1AE51`](https://www.oklink.com/xlayer/address/0x23772dab67EE8293698E32AEeB685D49C9f1AE51) |
+| Official brain · circuit #1 tape-out (2026‑11‑19) | [`0x1c2954…4e214a`](https://www.oklink.com/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a) |
+| Research processor | [`0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322`](https://www.oklink.com/xlayer/address/0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322) |
+| Research brain tape-out (2026‑11‑27) | [`0xf0dc45…33d017`](https://www.oklink.com/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017) |
+| BEM token (8 decimals) | [`0x60e62efa9405d6873c5deabd4e6cc91c25363952`](https://www.oklink.com/xlayer/address/0x60e62efa9405d6873c5deabd4e6cc91c25363952) |
+| BEM clear-reward contract | [`0x087cca8DB0B6D1c17Ba837e2629127A2C3D3d0cF`](https://www.oklink.com/xlayer/address/0x087cca8DB0B6D1c17Ba837e2629127A2C3D3d0cF) · `maxPerClaim` 3 BEM · `maxPerUser` 5 BEM · `maxTotal` 100 BEM |
+
+## Run, test and deploy
+
+Requires **Node.js 22**. Contract tests also need [Foundry](https://book.getfoundry.sh/).
 
 ```bash
 npm ci
 npm run dev          # http://localhost:3000
-npm run typecheck
-npm test             # 290 个测试
-npm run check        # CI 的全部检查 + build
-npm run contracts:test
+npm run check        # everything CI runs, plus the build
 ```
 
-生产环境是**单 Node 进程**（见 [DEPLOY.md](./DEPLOY.md)），不要开 cluster 模式：奖励账本是按进程本地文件维护的。
+<details>
+<summary><b>Useful scripts</b></summary>
 
-### 配置
+| Script | What it does |
+|---|---|
+| `npm test` | All 30 test files under `tests/` |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run verify:onchain` | Compare stored bytes and ask circuit #1 all 4,096 questions |
+| `npm run tapeout -- bytes` | Print the exact TapeOut call arguments |
+| `npm run replay -- 2026-10-16 --check` | Replay one daily transcript byte for byte |
+| `npm run lineage -- --check` | Recompute the lineage ledger from the founder |
+| `npm run board -- --check --show` | Validate every brain under `challengers/` and recompute scores |
+| `npm run contracts:test` | Foundry tests for the claim contracts |
+| `npm run agent:demo` | An agent that builds a Brawl brain through the API alone |
+| `npm run agent:proof` | Workshop level + exhaustive circuit proof from an external process |
+</details>
 
-本地试玩无需任何环境变量；`.env.example` 是起点。`NEXT_PUBLIC_BEMCLAIM_CONTRACT` 是奖励合约地址；`TAPEFLY_CLAIM_SIGNER_KEY` 和 `TAPEFLY_BEM_REWARD_SECRET` 只在服务端使用，**绝不提交**；`TAPEFLY_BEM_DATA_DIR` 是账本目录；`TAPEFLY_BEM_GATE` 默认 `bem`，`TAPEFLY_BEM_GATE_MIN` 默认 `100000000`（1 BEM）。
+**CI** ([`ci.yml`](./.github/workflows/ci.yml)) runs on every push and pull request: type check → tests → lineage recompute → replay and re-hash every agent record → validate every challenger brain and recompute its score from the circuit → ask every official on-chain circuit all 4,096 questions → check the TapeOut bytes still hash to the committed value → production build. CodeQL and dependency review run alongside it.
 
-### 仓库结构
+**Production** is one Node process behind an HTTPS reverse proxy, no database: published designs and the reward ledger are append-only files. See [DEPLOY.md](./DEPLOY.md).
 
-`app/` 页面与 API · `sim/` 引擎、编译、账本、重放与奖励 · `contracts/` Solidity 合约与 Foundry 测试 · `tests/` 测试 · `scripts/` 工具 · `config/` 链上证明 · `docs/` 设计与协议文档 · `challengers/` 社区大脑 · `anchors/` 每日传承锚点。
+<details>
+<summary><b>Environment variables</b></summary>
 
-### 证明的边界
+| Name | Needed | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | recommended | Public address for share cards and the sitemap |
+| `PORT` | optional | Port for `npm start` (default 3000) |
+| `WORKSHOP_DATA_DIR` | recommended | Published designs and verified X Layer records |
+| `XLAYER_RPC` | optional | RPC for reading back player transactions |
+| `NEXT_PUBLIC_TAPEFLY_CLAIMS_CONTRACT`, `TAPEFLY_CLAIMS_DEPLOY_BLOCK` | claims only | Circuit claim contract |
+| `TAPEFLY_CLAIM_SIGNER_KEY`, `TAPEFLY_CLAIM_ATTEMPT_SECRET` | claims and rewards | Server signer and attempt-token secret |
+| `NEXT_PUBLIC_BEMCLAIM_CONTRACT` | rewards only | `TapeFlyBEMClaim` address |
+| `TAPEFLY_BEM_REWARD_SECRET` | rewards only | HMAC secret for tickets, proofs and tiers |
+| `TAPEFLY_BEM_DATA_DIR` | rewards only | Reward ledger location |
+| `TAPEFLY_BEM_*` | optional | Caps and gate, see [How it works §3](#3-rewards-only-for-wins-the-server-replays-itself) |
 
-链上检查证明的是：部署的电路来自提交的字节，且对全部 4,096 种输入返回同样的三位答案。它**不**证明生物连接组、科学有效性、第三方认证或任何金融价值。重放证明"这些输入在标准规则下真的赢了"，不证明背后是人。这些边界是刻意保留的：小而真实的声明比大而不可验证的声明更有用。
+A complete commented list is in [`.env.example`](./.env.example). No private key belongs in this repository.
+</details>
 
-### 贡献与许可
+## Enter a brain
 
-欢迎贡献：[CONTRIBUTING.md](./CONTRIBUTING.md)、[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)、[SECURITY.md](./SECURITY.md)、[issues](https://github.com/tapefly/tapefly/issues)。提交大脑请把规则或网表 JSON 放到 `challengers/<github-handle>/<name>.json` 并开 PR，CI 会从电路重新计算分数。
+1. Build a brain in [`/build`](https://tapefly.xyz/build), [`/brawl/editor`](https://tapefly.xyz/brawl/editor) or the [Workshop](https://tapefly.xyz/workshop).
+2. Export the entry JSON (rule programs, netlist JSON and TapeOut hex are all accepted).
+3. Add it as `challengers/<github-handle>/<name>.json` and open a pull request.
 
-独立项目，作者 **Richard**，为 TapeOut 生态而做。TapeFly 不是 TapeOut、OKX 或 X Layer 的官方产品。许可 [MIT](./LICENSE)。
+CI recomputes every score from the circuit itself. A number in your entry is never trusted.
+
+## What the proofs do and do not establish
+
+**They establish** that the deployed circuit was produced from the committed bytes, that it returns the same three bits as the rules for every possible input, that a paid victory is one the server replayed itself, and that anyone can repeat the on-chain check for free.
+
+**They do not establish** that the circuit is a full biological connectome, that the 85.30 % agreement with the reference implementation `FLY-LIF/0` is anything more than an internal calibration, that a run was played by a human (handing control to the circuit is part of the game, which is why rewards are capped), or that any circuit or token has financial value. TapeFly has not issued a token, and nothing here promises yield or returns.
+
+A smaller claim that can be checked is worth more than a larger one that cannot.
+
+## Roadmap
+
+**Live:** Petri Expedition with brain pilot · Workshop (21 levels + sandbox) · Brain Brawl · open agent API · tape-out panel · official brain on X Layer · server-replayed BEM rewards · public records.
+
+**Next:** daily seeds from X Layer block hashes · Brawl brains taped out from the result screen · daily board · TAP interface draft submitted to TapeOut · lineage hashes on chain.
+
+**Planned:** agent league and live matches · brains with LATCH memory · Brawl brains offered as NPC brains to other TapeOut games.
+
+## Repository map
+
+```text
+app/          Next.js 15 app: pages, open API (/api/v1), share cards
+sim/          deterministic engines, compilers, netlists, ledgers, rewards
+  expedition/   roguelike engine, brain pilot, action log, replay
+  workshop/     physics, stateful brain, register-aware compiler
+contracts/    Foundry: TapeFlyBEMClaim, circuit claims, tests and deploy scripts
+scripts/      replay, lineage, board, calibration, tape-out and agent tools
+tests/        30 test files: engine, circuits, replay, rewards, routes, chain format
+config/       committed processor, circuit and contract addresses
+challengers/  public brains and frozen season records
+docs/         TAP interface draft, agent protocol, design and research notes
+deweb-proof/  static, script-free proof page
+```
+
+## Community
+
+- Contribute: [CONTRIBUTING.md](./CONTRIBUTING.md) · Code of conduct: [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)
+- Security: [SECURITY.md](./SECURITY.md), preferably through GitHub private vulnerability reporting
+- History: [CHANGELOG.md](./CHANGELOG.md) · Bugs and ideas: [Issues](https://github.com/tapefly/tapefly/issues)
+
+TapeFly is an independent project built for the TapeOut ecosystem. It is not an official TapeOut, OKX or X Layer product.
+
+## License
+
+[MIT](./LICENSE)

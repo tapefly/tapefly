@@ -2,6 +2,19 @@
 
 Notable public changes to TapeFly are recorded here.
 
+## [0.7.0] - 2026-12-09
+
+### Added
+- Server-verified BEM rewards: HMAC-picked shares of the live pool, EIP-712 vouchers, `TapeFlyBEMClaim` with on-chain caps and Foundry tests.
+- Full action-log replay for Petri Expedition: 5-byte steps, 16 discrete actions, deflate-raw; the server pays only for a VICTORY it replays itself.
+- Brain pilot and player-built brains carried in the log, including whole-netlist records.
+- Public `/records`: replay-verified wins, self-reported defeats and BEM paid.
+- Mobile wallet onboarding (EIP-6963 plus legacy injection, connect timeout, diagnostics) and a foldable brain panel with full-screen mode.
+
+### Changed
+- README rewritten around value and proofs, with a separate Chinese version.
+- Internal planning and partnership notes moved out of the public repository.
+
 ## [0.6.0] - 2026-11-20
 
 ### Added
