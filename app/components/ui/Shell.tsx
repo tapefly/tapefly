@@ -29,6 +29,7 @@ const MAIN: [string, string, string][] = [
   ["/records", "战绩", "Records"],
   ["/tapeout", "流片与验证", "TapeOut"],
   ["/research", "科研", "Research"],
+  ["/hatch", "抗量子孵化", "Quantum Hatch"],
   ["/steam", "Steam", "Steam"],
   ["/hardware", "智能硬件", "AI hardware"]
 ];
