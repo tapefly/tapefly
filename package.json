@@ -2,7 +2,7 @@
   "name": "tapefly",
   "version": "0.7.0",
   "private": true,
-  "description": "TapeFly \u2014 a fruit fly with a real NAND brain. Deterministic simulation, full action-log replay, and BEM clear rewards on X Layer.",
+  "description": "TapeFly — a fruit fly with a real NAND brain. Deterministic simulation, full action-log replay, and BEM clear rewards on X Layer.",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
@@ -44,6 +44,7 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@noble/post-quantum": "^0.5.4",
     "@types/three": "^0.187.0",
     "next": "15.5.28",
     "react": "18.3.1",
