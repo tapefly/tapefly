@@ -297,7 +297,7 @@ export default function HatchClient({ brainSha, chainSha, initialCount, initialF
           <p className={s.count}><b>{count.toLocaleString()}</b>{t(" 只抗量子果蝇已经孵出来了", " quantum-safe flies hatched so far")}</p>
           <h1>{t("用抗量子签名，孵一只你的果蝇。", "Hatch your own quantum-safe fly.")}</h1>
           <p className={s.sub}>{t(
-            "写下名字，浏览器用 ML-DSA-65 为你签名：X Layer 测试网刚原生支持的抗量子签名。签名长什么样，果蝇就长什么样，然后它会爬进右边这个所有人共用的培养皿。",
+            "写下名字，浏览器用 ML-DSA-65 为你签名：X Layer 测试网刚原生支持的抗量子签名。签名长什么样，果蝇就长什么样，然后它会爬进这个所有人共用的培养皿。",
             "Your browser signs your name with ML-DSA-65, the post-quantum signature X Layer now verifies on testnet. The signature decides how your fly looks; then it joins everyone's dish."
           )}</p>
           <form className={s.form} onSubmit={hatch}>
@@ -357,7 +357,7 @@ export default function HatchClient({ brainSha, chainSha, initialCount, initialF
           <h2>{t("伪造失败：假果蝇孵不出来。", "Forgery failed: the fake egg is empty.")}</h2>
           <p className={s.note}>{t("最后一招最关键：大脑哪怕只改一个门，签名就对不上了。这就是抗量子签名在 TapeFly 里的用处：证明这颗大脑归谁、没被动过。", "The last one matters most: change a single gate and the signature no longer fits. That is what post-quantum signatures do for TapeFly: prove who owns a brain and that it is untouched.")}</p>
           <div className={s.rows}>{tries.map(([label, ok]) => <div key={label}><span>{label}</span><b className={ok ? "" : s.no}>{ok ? t("✓ 通过", "✓ passed") : t("✗ 拒绝", "✗ rejected")}</b></div>)}</div>
-          {!cloned && <div className={s.acts}><button className={s.red} onClick={cloneOld}>{t("换成今天的普通签名，再让小偷试试", "Now try it with today's ordinary signature")}</button></div>}
+          <div className={s.acts}>{!cloned && <button className={s.red} onClick={cloneOld}>{t("换成今天的普通签名，再让小偷试试", "Now try it with today's ordinary signature")}</button>}<button onClick={(e) => share(e.currentTarget)}>{t("复制分享文案", "Copy share text")}</button></div>
           <details className={s.fold}>
             <summary>{t("为什么量子计算机伪造不了？", "Why can't a quantum computer forge it?")}</summary>
             <p>{t("普通签名（椭圆曲线）的私钥藏在一道有规律的数学题里，量子计算机最擅长找规律（Shor 算法），所以能从公钥倒推出私钥。", "An ordinary (elliptic-curve) key hides in a problem with hidden structure, and finding structure is what quantum computers do best (Shor's algorithm).")}</p>
