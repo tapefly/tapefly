@@ -1,12 +1,12 @@
 "use client";
 
-/* The original home-page shell, now selling Workshop. Keep the same two-column
+/* The original home-page shell, now selling the 12-wave expedition. Keep the same two-column
    hero, three-step cards, four-feature row, chip section, capability grid and
    closing CTA. Only the product story and the live demo change. */
 
 import Link from "next/link";
 import { useLang } from "./i18n/client";
-import WorkshopHeroDemo from "./WorkshopHeroDemo";
+import ExpeditionHeroDemo from "./ExpeditionHeroDemo";
 import ContinueWorkshop from "./ContinueWorkshop";
 import { PARTS } from "@/sim/workshop/parts";
 import { WLEVELS } from "@/sim/workshop/levels";
@@ -25,8 +25,8 @@ export default function HomeArena({ circuitId, chainLive, officialGates }: { cir
           <p className="kicker">{t("TapeFly 远征 · 拼装 × 接线 × 机械蛛母", "TapeFly expedition · build, wire, Broodmother")}</p>
           <h1>{t("一只果蝇闯三间房，最后一间是 Boss。", "One fly, three rooms, a boss at the end.")}</h1>
           <p className="lede">{t(
-            <>搭身体、把感官接进 NAND 大脑、放飞。你不操纵它：它按你接的逻辑飞。被抓了？慢动作回放会告诉你该改哪根线，三秒重飞。免费游玩，连接钱包即可开始。</>,
-            <>Build the body, wire its senses into a NAND brain, let it go. You do not steer it — it flies your logic. Caught? A slow-motion replay shows the one wire to change, and you re-fly in three seconds. Free to play: connect a wallet to start.</>
+            <>搭身体、把感官接进 NAND 大脑、放飞。你不操纵它：它按你接的逻辑飞。被抓了？慢动作回放会告诉你该改哪根线，三秒重飞。免费游玩，直接开始；想要 BEM 奖励才连钱包。</>,
+            <>Build the body, wire its senses into a NAND brain, let it go. You do not steer it — it flies your logic. Caught? A slow-motion replay shows the one wire to change, and you re-fly in three seconds. Free to play: start right away; connect a wallet only for BEM rewards.</>
           )}</p>
           <div className="row home2-cta">
             <Link className="btn primary big" href="/run">{t("立即开始远征 →", "Play the expedition →")}</Link>
@@ -35,7 +35,7 @@ export default function HomeArena({ circuitId, chainLive, officialGates }: { cir
           <p className="home2-free">{t("免费试玩 · 通关领 BEM 需持有 1 BEM · 不用注册", "Free to play · hold 1 BEM to earn BEM on a clear · no sign-up")}</p>
         </div>
         <div className="home2-stage">
-          <WorkshopHeroDemo />
+          <ExpeditionHeroDemo />
         </div>
       </section>
 
