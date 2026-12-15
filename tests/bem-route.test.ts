@@ -472,6 +472,39 @@ test("start records the character and danger the player declared", async () => {
   assert.equal(run?.danger, 3);
 });
 
+// ---- claim a verified win later ------------------------------------------
+
+test("a verified win survives a refresh and can be claimed from /rewards", async () => {
+  const log = await winningLog(0);
+  const { verify } = await startAndVerify(log);
+  assert.equal(verify.status, 200, JSON.stringify(verify.data));
+
+  __setGateProbe(async () => 100_000_000n); // 1 BEM, enough for the reward gate
+  __setSignerHealth({ configured: true, localSigner: SIGNER, onChainSigner: SIGNER, matches: true, checkedAt: Date.now(), error: null });
+  const before = await call({ action: "pending", address: WALLET });
+  assert.equal(before.status, 200, JSON.stringify(before.data));
+  const list = before.data.rewards as Array<{ runId: string; verifiedAt: number }>;
+  assert.equal(list.length, 1);
+  assert.equal(list[0].runId, RUN_ID);
+  assert.equal(list[0].verifiedAt > 0, true);
+
+  const claimed = await call({ action: "claim-later", address: WALLET, runId: RUN_ID });
+  assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
+  assert.ok(claimed.data.signature);
+
+  const after = await call({ action: "pending", address: WALLET });
+  assert.equal((after.data.rewards as unknown[]).length, 0, "a claimed reward must leave the pending list");
+});
+
+test("claim-later refuses a run that was never verified", async () => {
+  const runId = "route-test-UNVERIFIED";
+  const started = await call({ action: "start", address: WALLET, runId, seed: SEED });
+  assert.equal(started.status, 200, JSON.stringify(started.data));
+  const denied = await call({ action: "claim-later", address: WALLET, runId });
+  assert.equal(denied.status, 422, JSON.stringify(denied.data));
+  assert.match(String(denied.data.error), /no verified reward/);
+});
+
 // Keeps the data directory tidy; node:test does not await teardown hooks.
 test("cleanup", async () => {
   const { rm } = await import("node:fs/promises");

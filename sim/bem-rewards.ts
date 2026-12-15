@@ -382,6 +382,18 @@ interface RunRecord {
   character?: string;
   danger?: number;
   result?: RunResult;
+  /** Server-side replay proof data, kept so a win can be claimed after a refresh. */
+  verification?: RunVerification;
+}
+
+export interface RunVerification {
+  danger: number;
+  seed: number;
+  nand: number;
+  character: string;
+  waveMode: "timer" | "clear";
+  steps: number;
+  at: number;
 }
 
 /** What happened in a run. `verified` is true only for a victory our replay produced. */
@@ -491,6 +503,57 @@ export async function checkRewardAllowed(
   return { ok: true };
 }
 
+/** Store the proof of a replayed victory so it can be claimed later. */
+export async function recordVerification(runId: string, v: RunVerification): Promise<boolean> {
+  const ledger = await loadLedger();
+  const run = ledger.runs[runId];
+  if (!run?.result?.verified || run.result.outcome !== "victory") return false;
+  run.verification = v;
+  await saveLedger(ledger);
+  return true;
+}
+
+export interface PendingReward {
+  runId: string;
+  issuedAt: number;
+  wave: number;
+  kills: number;
+  timeSec: number;
+  danger: number;
+  verifiedAt: number;
+}
+
+/** Verified victories for this wallet that have not been claimed yet. */
+export async function pendingRewards(wallet: string): Promise<PendingReward[]> {
+  const ledger = await loadLedger();
+  const w = getAddress(wallet).toLowerCase();
+  const out: PendingReward[] = [];
+  for (const [runId, r] of Object.entries(ledger.runs)) {
+    if (r.recipient !== w || r.claimed) continue;
+    if (!r.result?.verified || r.result.outcome !== "victory" || !r.verification) continue;
+    out.push({
+      runId,
+      issuedAt: r.issuedAt,
+      wave: r.result.wave,
+      kills: r.result.kills,
+      timeSec: r.result.timeSec,
+      danger: r.verification.danger,
+      verifiedAt: r.verification.at,
+    });
+  }
+  return out.sort((a, b) => b.verifiedAt - a.verifiedAt);
+}
+
+/** Read a verified run that is still claimable by this wallet. */
+export async function claimableRun(wallet: string, runId: string): Promise<RunVerification | null> {
+  const ledger = await loadLedger();
+  const w = getAddress(wallet).toLowerCase();
+  const r = ledger.runs[runId];
+  if (!r || r.recipient !== w || r.claimed) return null;
+  if (!r.result?.verified || r.result.outcome !== "victory") return null;
+  return r.verification ?? null;
+}
+
 /** Persist a claimed reward. Call only after the voucher is signed. */
 export async function recordClaim(
   recipient: string,
@@ -504,6 +567,7 @@ export async function recordClaim(
 
   const previous = ledger.runs[runId];
   ledger.runs[runId] = {
+    ...previous,
     recipient: wallet,
     day,
     amount: amount.toString(),

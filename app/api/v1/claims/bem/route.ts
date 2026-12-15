@@ -10,6 +10,9 @@ import {
   recordClaim,
   recordRunStart,
   recordRunResult,
+  recordVerification,
+  pendingRewards,
+  claimableRun,
   rewardPolicy,
   signBemReward,
   signerHealth,
@@ -109,6 +112,12 @@ export async function POST(req: Request) {
   }
 
   const runId = typeof body.runId === "string" && RUN_ID_RE.test(body.runId) ? body.runId : null;
+  // `pending` lists every verified win for a wallet, so it has no runId.
+  if (!runId && body.action !== "pending") return bad("a valid runId is required");
+
+  if (body.action === "pending") {
+    return json({ rewards: await pendingRewards(address) });
+  }
   if (!runId) return bad("a valid runId is required");
 
   if (body.action === "start") {
@@ -191,6 +200,17 @@ export async function POST(req: Request) {
       verified: true,
       at: Date.now(),
     });
+    // Persist the proof data too: after a page refresh the client no longer
+    // has its tokens, but the verified win is still claimable from /rewards.
+    await recordVerification(runId, {
+      danger: clampDanger(runLog.danger),
+      seed: runLog.seed,
+      nand: Number.isFinite(runLog.nand) ? Math.floor(runLog.nand) : 25,
+      character: typeof runLog.character === "string" && runLog.character ? runLog.character : "standard",
+      waveMode: runLog.waveMode === "clear" ? "clear" : "timer",
+      steps: result.steps,
+      at: Date.now(),
+    });
 
     try {
       const proof = issueReplayProof({
@@ -243,6 +263,38 @@ export async function POST(req: Request) {
       at: Date.now(),
     });
     return json({ runId, stored });
+  }
+
+
+  if (body.action === "claim-later") {
+    // A verified victory survives a refresh; the server re-derives the danger
+    // from its own stored proof, never from the request.
+    const v = await claimableRun(address, runId);
+    if (!v) return bad("this run has no verified reward waiting", 422);
+
+    const gate = await sybilGateStatus(address);
+    if (!gate.ok) return bad(gate.reason, 403);
+    const health = await signerHealth();
+    if (health.configured && health.checkedAt && !health.matches) {
+      return bad("reward signing is temporarily unavailable (signer mismatch)", 503);
+    }
+
+    let amount: bigint;
+    try {
+      amount = await amountForRun(runId, v.danger);
+    } catch (error) {
+      return bad(error instanceof Error ? error.message : "could not size this reward", 503);
+    }
+    const allowed = await checkRewardAllowed(address, runId, amount);
+    if (!allowed.ok) return bad(allowed.reason, 429);
+
+    try {
+      const signed = await signBemReward({ recipient: address, amount });
+      await recordClaim(address, runId, amount);
+      return json({ chainId: 196, runId, ...signed });
+    } catch (error) {
+      return bad(error instanceof Error ? error.message : "could not issue this reward", 422);
+    }
   }
 
   if (body.action === "voucher") {

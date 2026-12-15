@@ -1,0 +1,10 @@
+.rewards-page { max-width: 860px; padding-block: 56px; }
+.rewards-card { margin-top: 24px; display: grid; gap: 10px; }
+.rewards-wallet { color: var(--mute); font-size: 13px; }
+.rewards-empty, .rewards-error, .rewards-tx { font-size: 13px; }
+.rewards-error { color: #ff8a95; word-break: break-word; }
+.rewards-tx a { color: var(--agar); }
+.rewards-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border: 1px solid rgba(185,156,255,.24); border-radius: 14px; background: rgba(23,19,28,.72); }
+.rewards-row div { display: grid; gap: 3px; }
+.rewards-row span { color: var(--mute); font-size: 12px; }
+@media (max-width: 600px) { .rewards-row { flex-direction: column; align-items: flex-start; } }

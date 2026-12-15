@@ -9,6 +9,7 @@
    on-chain caps and balance bound the payout. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { createPublicClient, createWalletClient, custom, formatUnits, http, isAddress } from "viem";
 import { XLAYER_CLAIM_CHAIN } from "@/sim/circuit-claims";
 
@@ -295,9 +296,9 @@ export default function BemRewardPopup({ runId, runToken, replayToken, verifyErr
               <button type="button" className="run-btn primary" onClick={() => void fetchReward()}>
                 {t("领取战利品", "Claim loot")}
               </button>
-              <button type="button" className="run-btn" onClick={onClose}>
-                {t("稍后再说", "Later")}
-              </button>
+              <Link className="run-btn" href="/rewards" onClick={onClose}>
+                {t("稍后再说（去领奖页）", "Later — open rewards page")}
+              </Link>
             </div>
           </>
         )}
