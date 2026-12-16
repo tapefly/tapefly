@@ -26,6 +26,22 @@
 
 ---
 
+## Status (as of 2026-12-16)
+
+**Chain:** X Layer mainnet (chain 196). Everything TapeFly puts on chain is on X Layer.
+
+| | |
+|---|---|
+| TapeFly public processor | [`0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`](https://www.okx.com/web3/explorer/xlayer/address/0x484f232CdDF96E57F40527D947cbB67eb99F5AB8) |
+| Official brain, Circuit #1 | taped out 2026-11-19 · [tx](https://www.okx.com/web3/explorer/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a) · 50 NAND, depth 9, 350 bytes · 4,096/4,096 verified on chain |
+| Research brain | taped out 2026-11-27 · [tx](https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017) · 337 gates |
+| Netlist SHA-256 | `a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd` |
+| BEM clear rewards | project-funded prize pool on X Layer; free play, 1 BEM only for reward eligibility, verified wins claimable at `/rewards` |
+
+**Built during X Layer TapeOut Accelerate (Nov 2026 – Dec 7, 2026):** dated, linked list at https://tapefly.xyz/buildx
+
+**Verify (no wallet):** `npm ci && npm run judge:check`, or https://tapefly.xyz/verify
+
 TapeFly turns a [TapeOut](https://tapefly.xyz/tapeout) circuit into a living game character. The fly's brain is a 50‑gate NAND netlist. Every decision it can ever make fits in a 4,096‑row table. The same 350 bytes run in your browser and as circuit #1 on X Layer, and anyone can check every answer through free, read‑only calls.
 
 It is also a complete, MIT‑licensed toolkit for the next team that wants to put circuits into games: a rules‑to‑NAND compiler, a register‑aware workshop compiler, exhaustive verification, TapeOut byte export, a deterministic replay engine and an anti‑farm reward layer.

@@ -251,7 +251,7 @@ export default async function DocsPage() {
               <tr><td>{t("电路引用（REF）", "Circuit references (REF)")}</td><td>{t("一个电路可以引用另一个已上链的电路，以后可以让大脑由大脑组成。", "A circuit can reference another taped-out circuit, which could let brains be built from brains.")}</td><td><Tag s="later" /></td></tr>
             </tbody>
           </table>
-          <p className="dim">{t(`TapeFly 是独立项目，不是 TapeOut 团队出品。官方大脑已在 TapeFly 公共处理器上流片为 X Layer 电路 #${String(config.circuitId)}，并完成全量核验。TapeFly 不参加官方的设计证明（BEM）挖矿。`, `TapeFly is independent, not made by the TapeOut team. The official brain is live on TapeFly's public processor as X Layer circuit #${String(config.circuitId)}, fully verified. TapeFly does not participate in official Proof-of-Design (BEM) mining.`)}</p>
+          <p className="dim">{t(`TapeFly 是独立项目，不是 TapeOut 团队出品。官方大脑已在 TapeFly 公共处理器上流片为 X Layer 电路 #${String(config.circuitId)}，并完成全量核验。TapeFly 不参加官方的设计证明（BEM）挖矿。通关奖励来自项目方自己出资的 BEM 奖池（不是挖矿、不增发），免费游玩不需要钱包；在 X Layer 持有 1 BEM 只是让这一局有领奖资格。`, `TapeFly is independent, not made by the TapeOut team. The official brain is live on TapeFly's public processor as X Layer circuit #${String(config.circuitId)}, fully verified. TapeFly does not participate in official Proof-of-Design (BEM) mining. Clear rewards come from a project-funded BEM prize pool (not mining, no new issuance); playing is free without a wallet, and holding 1 BEM on X Layer only makes a run eligible for a reward.`)}</p>
         </section>
 
         {/* 09 agents */}

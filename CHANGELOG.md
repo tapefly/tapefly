@@ -15,6 +15,23 @@ Notable public changes to TapeFly are recorded here.
 - README rewritten around value and proofs, with a separate Chinese version.
 - Internal planning and partnership notes moved out of the public repository.
 
+## 2026-11-27 · Research brain taped out on X Layer
+
+研究大脑在 X Layer 流片（研究处理器 `0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322` 上的 Circuit #1，337 门，2,048 / 2,048 输入链上核验）。
+
+- Tx: `0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017`
+- https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017
+
+## 2026-11-19 · Official brain live on X Layer as Circuit #1
+
+官方 50 门果蝇大脑在 X Layer 流片为 Circuit #1，处理器 `0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`。
+
+- Tx: `0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a`
+- https://www.okx.com/web3/explorer/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a
+- FFW-NAND/1 · 12 inputs → 3 outputs · 50 NAND · depth 9 · 350 bytes
+- Netlist SHA-256 `a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd`
+- 4,096 / 4,096 输入链上核验一致；复核：`npm ci && npm run judge:check`
+
 ## [0.6.0] - 2026-11-20
 
 ### Added

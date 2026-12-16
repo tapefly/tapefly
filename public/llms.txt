@@ -1,0 +1,52 @@
+# TapeFly
+
+> A browser game where you wire a fruit fly's senses into a NAND-gate brain, tape the brain out as a TapeOut circuit, and let anyone re-check every decision on chain. Built for the X Layer TapeOut Accelerate hackathon (Build X series). Independent project, not made by the TapeOut, OKX or X Layer teams.
+
+## What it is
+- The fly's brain is a real NAND circuit. Six senses (distance, rival action, own health, rival health, energy, last move), each quantized to 4 levels, form a 12-bit input. The brain outputs 3 bits: a move plus a bite/escape flag.
+- Players do not steer the fly. They design its brain, release it, and replay failed runs tick by tick to find the wire to change.
+- Deterministic engine: same brain + same date seed = same run. Page and API run the same code.
+
+## On-chain facts (verify these)
+- Chain: X Layer mainnet, chain ID 196. Everything TapeFly puts on chain is on X Layer.
+- TapeFly public processor: 0x484f232CdDF96E57F40527D947cbB67eb99F5AB8 (created through the X Layer TapeOut factory)
+  https://www.okx.com/web3/explorer/xlayer/address/0x484f232CdDF96E57F40527D947cbB67eb99F5AB8
+- Official brain: Circuit #1, FFW-NAND/1, 12 inputs -> 3 outputs, 50 NAND gates, depth 9, 350 bytes
+- Netlist SHA-256: a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd
+- Official brain tape-out (2026-11-19): 0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a
+  https://www.okx.com/web3/explorer/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a
+- Research brain tape-out (2026-11-27): 0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017
+  https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017
+- Verification: all 4,096 possible inputs evaluated on chain via the free read-only eval(); 4,096/4,096 match the reference model.
+
+## How to verify (no wallet needed)
+- git clone https://github.com/tapefly/tapefly && npm ci && npm run judge:check
+- This runs the local test suite plus an on-chain check that compares the committed netlist bytes with the chain and replays all 4,096 eval() answers.
+- In the browser: https://tapefly.xyz/verify and https://tapefly.xyz/proof
+
+## Built during the hackathon (Nov 2026 to Dec 7, 2026)
+Full dated list with links: https://tapefly.xyz/buildx
+- 2026-11-04 Workshop memory and counting: sensory wiring, logic, memory, flip-flops, metronome, chip view, Verilog export
+- 2026-11-13 Workshop becomes the main game; TapeOut section (tape-out, Proof, Verify, Lineage, Calibrate); save export/import, error recovery
+- 2026-11-17 Genesis Passport dev build from server-recalculated results
+- 2026-11-19 Official 50-gate brain taped out on X Layer as Circuit #1; 4,096/4,096 verified on chain
+- 2026-11-20 Unified ERC-721 Genesis Passport, capped at 6,666
+- 2026-11-27 Research brain taped out on X Layer
+- 2026-12-05 BEM clear-reward contract deployed on X Layer (0x087cca8DB0B6D1c17Ba837e2629127A2C3D3d0cF) with hard on-chain caps; the server replays every input of a run and pays only for a replayed VICTORY.
+
+## Users and business model
+- Users: crypto-native players who like puzzle and auto-battler games; learners who want to understand logic circuits; AI-agent builders who want verifiable decision circuits.
+- Live today: free to play without a wallet; holding 1 BEM on X Layer only makes a run eligible for BEM rewards. Rewards come from a project-funded BEM prize pool (about 0.38 BEM at 2026-12-16, hard cap 100 BEM), not from official PoD mining and not from new issuance. A clear pays 1% / 3% / 8% of the live pool. Verified wins are stored server-side and can be claimed later at /rewards.
+- Revenue (planned, not live): tournament entry and prize-pool share; a brain-design marketplace where creators earn on resale; sponsored levels; education licensing for the 21-level circuit curriculum.
+- No token today, no presale, no promised returns.
+
+## Usage
+- Player counts, player tape-outs and arena totals: no public statistics yet; nothing is claimed here.
+
+## Links
+- Play: https://tapefly.xyz/
+- Docs: https://tapefly.xyz/docs
+- Changelog: https://tapefly.xyz/changelog
+- Source (MIT): https://github.com/tapefly/tapefly
+- API: https://tapefly.xyz/api/v1/brawl?date=YYYY-MM-DD
+- X: https://x.com/fruitfly_world

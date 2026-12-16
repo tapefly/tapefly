@@ -26,6 +26,22 @@
 
 ---
 
+## 状态（截至 2026-12-16）
+
+**链**：X Layer 主网（chain 196），TapeFly 所有上链内容都在 X Layer。
+
+| | |
+|---|---|
+| TapeFly 公共处理器 | [`0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`](https://www.okx.com/web3/explorer/xlayer/address/0x484f232CdDF96E57F40527D947cbB67eb99F5AB8) |
+| 官方大脑 Circuit #1 | 2026-11-19 流片 · [交易](https://www.okx.com/web3/explorer/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a) · 50 门 / 深度 9 / 350 字节 · 链上 4,096/4,096 核验 |
+| 研究大脑 | 2026-11-27 流片 · [交易](https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017) · 337 门 |
+| 网表 SHA-256 | `a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd` |
+| BEM 通关奖励 | 项目方自己出资的 X Layer 奖池；免费游玩，1 BEM 只是领奖资格；已验证的胜利可在 `/rewards` 稍后领取 |
+
+**X Layer TapeOut 加速计划期间新增（2026-11 至 2026-12-07）**：按日期列在 https://tapefly.xyz/buildx
+
+**自己核验（不需要钱包）**：`npm ci && npm run judge:check`，或 https://tapefly.xyz/verify
+
 TapeFly 把一张 [TapeOut](https://tapefly.xyz/tapeout) 电路变成了一个活的游戏角色。果蝇的大脑是一张 50 门的 NAND 网表，它这辈子可能做出的所有决定，都装在一张 4,096 行的表里。同样的 350 个字节，在你的浏览器里运行，也作为 1 号电路存在 X Layer 上。任何人都可以用免费的只读调用，把它的每一个答案核对一遍。
 
 它同时也是一套完整的、MIT 协议的工具箱，给下一个想把电路放进游戏的团队：规则→NAND 编译器、支持寄存器的工坊编译器、穷举验证、TapeOut 字节导出、确定性重放引擎，以及防刷的奖励层。

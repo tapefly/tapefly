@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useLang } from "./i18n/client";
 import ExpeditionHeroDemo from "./ExpeditionHeroDemo";
 import ContinueWorkshop from "./ContinueWorkshop";
+import HomeEvidence from "./HomeEvidence";
 import { PARTS } from "@/sim/workshop/parts";
 import { WLEVELS } from "@/sim/workshop/levels";
 
@@ -38,6 +39,8 @@ export default function HomeArena({ circuitId, chainLive, officialGates }: { cir
           <ExpeditionHeroDemo />
         </div>
       </section>
+
+      <HomeEvidence />
 
 
       <section id="how" className="page home2-sec">
