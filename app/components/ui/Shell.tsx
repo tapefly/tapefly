@@ -44,7 +44,6 @@ const GROUPS: NavGroup[] = [
   { key: "lab", zh: "科研", en: "Research", items: [
     ["/research", "研究大脑", "Research brain"],
     ["/hatch", "抗量子孵化", "Quantum hatch"],
-    ["/hardware", "AI 硬件", "AI hardware"],
   ] },
 ];
 
@@ -119,6 +118,8 @@ export function SiteNav({ here }: { here?: string }) {
               </div>
             </details>
           ))}
+          <Link href="/steam" className={here === "/steam" ? "on" : ""} aria-current={here === "/steam" ? "page" : undefined}>Steam</Link>
+          <Link href="/hardware" className={here === "/hardware" ? "on" : ""} aria-current={here === "/hardware" ? "page" : undefined}>{t("AI 硬件", "AI hardware")}</Link>
         </nav>
         <Link href="/rewards" className={`nav-rewards ${hasReward ? "has-dot" : ""}`} aria-label={t("领奖", "Rewards")}>
           {t("领奖", "Rewards")}{hasReward && <i className="nav-dot" aria-hidden />}
