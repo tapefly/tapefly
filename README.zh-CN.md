@@ -34,7 +34,7 @@
 |---|---|
 | TapeFly 公共处理器 | [`0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`](https://www.okx.com/web3/explorer/xlayer/address/0x484f232CdDF96E57F40527D947cbB67eb99F5AB8) |
 | 官方大脑 Circuit #1 | 2026-11-19 流片 · [交易](https://www.okx.com/web3/explorer/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a) · 50 门 / 深度 9 / 350 字节 · 链上 4,096/4,096 核验 |
-| 研究大脑 | 2026-11-27 流片 · [交易](https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017) · 337 门 |
+| 研究大脑 | 2026-11-27 流片 · [交易](https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017) · 337 门 · 11 位输入 → 2,048 / 2,048 核验 |
 | 网表 SHA-256 | `a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd` |
 | BEM 通关奖励 | 项目方自己出资的 X Layer 奖池；免费游玩，1 BEM 只是领奖资格；已验证的胜利可在 `/rewards` 稍后领取 |
 
@@ -90,7 +90,7 @@ TapeFly 回答两个问题。
 | 大脑驾驶 | 引擎每 6 帧让电路做一次决定（每秒 10 次），实时显示每个门的 0/1 |
 | 操作日志 | 每步 5 字节 · 16 种离散操作 · 瞄准量化到 1/64 世界单位 · deflate 压缩 |
 | 工坊 | 3 章 21 关 + 沙盒（4 个场地）· 14 种部件 · 支持带寄存器的时序电路 |
-| 研究大脑 | 源自 FlyWire 果蝇连接组的电路，337 门，已在研究处理器上流片，2,048 / 2,048 答案一致 |
+| 研究大脑 | 源自 FlyWire 果蝇连接组的电路，337 门，已在研究处理器 `0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322` 上流片，11 位输入 → 2,048 / 2,048 答案一致 |
 | 质量关卡 | 30 个测试文件 · Foundry 合约测试 · CI 每次都在链上把官方电路的 4,096 个问题重新问一遍 |
 
 <table>
@@ -142,7 +142,7 @@ npm run verify:onchain
 | **流片** | [`/tapeout`](https://tapefly.xyz/tapeout) | 买 NAND，用自己的钱包把大脑流片，再让网站把 4,096 个问题全部问一遍。 | 电路 NFT 就是这颗大脑本身。 |
 | **战绩** | [`/records`](https://tapefly.xyz/records) | 公开的对局账本。 | 重放验证过的胜利、自报的失败、已发放的 BEM 分开列出。 |
 | **Agent** | [`/agents`](https://tapefly.xyz/agents) | 开放 JSON API（`/api/v1/*`），外部 agent 可以设计、对战、证明大脑。 | `npm run agent:demo`、`npm run agent:proof` |
-| **研究** | [`/research`](https://tapefly.xyz/research) | FlyOne 研究室：源自 FlyWire 果蝇连接组的电路。 | 337 门，已流片，2,048 / 2,048 答案一致。 |
+| **研究** | [`/research`](https://tapefly.xyz/research) | FlyOne 研究室：源自 FlyWire 果蝇连接组的电路。 | 337 门，已在研究处理器上流片，11 位输入 → 2,048 / 2,048 答案一致。 |
 
 实验存档（`/forage`、`/vs`、`/board`、`/build`、`/lab`、`/play`、`/evo`、`/calibrate`、`/verify`、`/lineage`）保留了最初的每日培养皿实验、64 × 64 校准面板和浏览器内的记录验证器。
 

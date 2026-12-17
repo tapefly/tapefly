@@ -34,6 +34,7 @@ export const buildxContent = `<style>
   <tr><th>网表 SHA-256</th><td><code>a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd</code></td></tr>
   <tr><th>官方大脑流片交易（2026-11-19）</th><td><code>0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a</code> · <a href="https://www.okx.com/web3/explorer/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a">OKLink</a></td></tr>
   <tr><th>研究大脑流片交易（2026-11-27）</th><td><code>0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017</code> · <a href="https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017">OKLink</a></td></tr>
+  <tr><th>研究处理器</th><td><code>0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322</code> · <a href="https://www.okx.com/web3/explorer/xlayer/address/0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322">OKLink</a></td></tr>
   <tr><th>核验结果</th><td>全部 4,096 种输入在链上调用 <code>eval()</code>，4,096 / 4,096 与参考模型一致</td></tr>
   <tr><th>Genesis Passport 合约</th><td><code>0xa9dbC85dCd7B12fe122034D911739C56CCa74C1A</code> · <a href="https://www.okx.com/web3/explorer/xlayer/address/0xa9dbC85dCd7B12fe122034D911739C56CCa74C1A">OKLink</a> · 6,666 / 6,666 已领取</td></tr>
 </table>
@@ -45,7 +46,7 @@ export const buildxContent = `<style>
   <li><time>2026-11-17</time><strong>Genesis Passport 开发版</strong><br>Workshop 通关和对战结果经服务器重新计算后生成通行证。<br><a href="https://github.com/tapefly/tapefly/blob/main/CHANGELOG.md">CHANGELOG</a></li>
   <li><time>2026-11-19</time><strong>官方大脑在 X Layer 流片为 Circuit #1</strong><br>50 门果蝇大脑通过 X Layer TapeOut 工厂创建的 TapeFly 公共处理器上链，4,096 种输入全部链上核验一致。<br><a href="https://www.okx.com/web3/explorer/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a">交易 0x1c29…214a</a></li>
   <li><time>2026-11-20</time><strong>统一 ERC-721 Genesis Passport</strong><br>Workshop、Brain Brawl 和旧纪念凭证合并为一个可转让的 ERC-721 系列，上限 6,666，每个钱包可领一枚。<br>合约 <code>0xa9dbC85dCd7B12fe122034D911739C56CCa74C1A</code></li>
-  <li><time>2026-11-27</time><strong>研究大脑在 X Layer 流片</strong><br><a href="https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017">交易 0xf0dc…d017</a> 研究处理器上的 Circuit #1，337 门，2,048 / 2,048 输入链上核验；用于研究更大电路的编译与验证。</li>
+  <li><time>2026-11-27</time><strong>研究大脑在 X Layer 流片</strong><br><a href="https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017">交易 0xf0dc…d017</a> 研究处理器 <code>0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322</code> 上的 Circuit #1，337 门。大脑有 11 位输入，共 2<sup>11</sup> = 2,048 种可能，全部在链上核验通过（2,048 / 2,048）。</li>
   <li><time>2026-12-05</time><strong>BEM 通关奖励合约与服务端重放</strong><br><code>0x087cca8DB0B6D1c17Ba837e2629127A2C3D3d0cF</code> · <a href="https://www.okx.com/web3/explorer/xlayer/tx/0x2d5e38da53f5f9e2d5f19fd161d0d3379c11913a1b5b135e1a8a8a242b4b6ef2">部署交易</a>。链上硬上限：单笔 3 BEM / 每钱包 5 BEM / 全池 100 BEM。客户端逐帧输入日志由服务端用同一份引擎重放，只有重放得到 VICTORY 才发奖。</li>
 </ol>
 

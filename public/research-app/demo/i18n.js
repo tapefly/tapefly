@@ -123,7 +123,7 @@
     "已经刻上 X Layer。": "is now on X Layer.",
     "没人能悄悄换。": "cannot be silently swapped.",
     "真实 FlyWire 数据编译完成并核对门数后，下一步才是把同一份电路刻上 X Layer。当前页面尚未部署链上电路。": "After real FlyWire data is compiled and its gate count verified, the next step is to write the same circuit to X Layer. This page is not deployed on-chain yet.",
-    "337 门科研电路已在 TapeFly Research 处理器上流片为 Circuit #1。2,048 个抽样输入与链上电路一致，链上保存的 2,359 字节也与公开网表一致。": "The 337-gate research circuit is live as Circuit #1 on the TapeFly Research processor. 2,048 sampled inputs match the on-chain circuit, and the stored 2,359 bytes match the public netlist.",
+    "337 门科研电路已在 TapeFly Research 处理器上流片为 Circuit #1。2,048 个抽样输入与链上电路一致，链上保存的 2,359 字节也与公开网表一致。": "The 337-gate research circuit is live as Circuit #1 on the TapeFly Research processor 0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322. With 11 input bits there are 2^11 = 2,048 possible inputs; all 2,048 match the on-chain circuit, and the stored 2,359 bytes match the public netlist.",
     "上链之后，": "Once on-chain,",
     "它没有时间。": "it has no time.",
     "链上电路会像 ZK 电路一样成为一个纯函数：同样的输入，永远同样的输出，谁都能复算。": "The on-chain circuit will be a pure function like a ZK circuit: same input, same output, always recomputable.",

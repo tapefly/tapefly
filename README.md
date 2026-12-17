@@ -34,7 +34,7 @@
 |---|---|
 | TapeFly public processor | [`0x484f232CdDF96E57F40527D947cbB67eb99F5AB8`](https://www.okx.com/web3/explorer/xlayer/address/0x484f232CdDF96E57F40527D947cbB67eb99F5AB8) |
 | Official brain, Circuit #1 | taped out 2026-11-19 · [tx](https://www.okx.com/web3/explorer/xlayer/tx/0x1c295419960bb4711d4e9229e34247218f0d9cb21ca4749f1765a9542c4e214a) · 50 NAND, depth 9, 350 bytes · 4,096/4,096 verified on chain |
-| Research brain | taped out 2026-11-27 · [tx](https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017) · 337 gates |
+| Research brain | taped out 2026-11-27 · [tx](https://www.okx.com/web3/explorer/xlayer/tx/0xf0dc458efd3c3ea3a5757224ba06910ed95e19ca5abb0c5b691b005b9733d017) · 337 gates · 11 inputs → 2,048 / 2,048 verified |
 | Netlist SHA-256 | `a763117011fe4c4be7106d9b0d2c78fe79b81c15ccc2a6531c9263b4f443d4dd` |
 | BEM clear rewards | project-funded prize pool on X Layer; free play, 1 BEM only for reward eligibility, verified wins claimable at `/rewards` |
 
@@ -90,7 +90,7 @@ TapeFly answers two questions.
 | Brain pilot | one circuit decision every 6 engine ticks (10 per second), every gate's 0/1 shown live |
 | Action log | 5 bytes per step · 16 discrete operations · aim quantised to 1/64 world unit · deflate-compressed |
 | Workshop | 21 levels in 3 chapters + sandbox (4 arenas) · 14 part types · sequential circuits with registers |
-| Research brain | FlyWire-derived circuit, 337 gates, taped out on a research processor, 2,048 / 2,048 answers verified |
+| Research brain | FlyWire-derived circuit, 337 gates, taped out on research processor `0xDFd3A2BB3a0B8bCDEBCD2230671c0af335b6A322`, 11 inputs → 2,048 / 2,048 answers verified |
 | Quality gates | 30 test files · Foundry contract tests · CI re-asks every official circuit all 4,096 questions on chain |
 
 <table>
@@ -142,7 +142,7 @@ Each 7-byte record is one NAND gate: opcode `00`, then the two signals it reads.
 | **Tape out** | [`/tapeout`](https://tapefly.xyz/tapeout) | Buy NAND, tape a brain out from your own wallet, then have the site ask the new circuit all 4,096 questions. | The circuit NFT is the brain itself. |
 | **Records** | [`/records`](https://tapefly.xyz/records) | Public ledger of runs. | Verified victories, self-reported defeats and BEM paid are listed separately. |
 | **Agents** | [`/agents`](https://tapefly.xyz/agents) | Open JSON API (`/api/v1/*`) so outside agents can design, fight and prove brains. | `npm run agent:demo`, `npm run agent:proof` |
-| **Research** | [`/research`](https://tapefly.xyz/research) | FlyOne lab: a circuit derived from the FlyWire fruit-fly connectome. | 337 gates, taped out, 2,048 / 2,048 answers verified. |
+| **Research** | [`/research`](https://tapefly.xyz/research) | FlyOne lab: a circuit derived from the FlyWire fruit-fly connectome. | 337 gates, taped out on the research processor, 11 inputs → 2,048 / 2,048 answers verified. |
 
 The lab archive (`/forage`, `/vs`, `/board`, `/build`, `/lab`, `/play`, `/evo`, `/calibrate`, `/verify`, `/lineage`) keeps the original daily-dish experiment, the 64 × 64 calibration board and the browser transcript verifier.
 
