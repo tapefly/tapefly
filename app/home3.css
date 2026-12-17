@@ -739,3 +739,8 @@
   .h3.js [data-reveal] { opacity: 1; transform: none; }
   .h3-end .is-in .h3-flyby { offset-path: none; }
 }
+
+/* the opening statement is now a sentence, not a three-word title */
+.h3-h1-long { font-size: clamp(26px, 3vw, 46px); line-height: 1.25; }
+.h3-h1-long .ln { white-space: normal; }
+.h3-h1-long .ln:nth-child(4) { animation-delay: 380ms; }

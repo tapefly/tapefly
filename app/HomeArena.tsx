@@ -77,10 +77,10 @@ export default function HomeArena({ facts }: { facts: ChainFacts }) {
           <div className="h3-hero-top">
             <div className="h3-hero-copy">
               <p className="h3-eyebrow">PLATE 01 — <i>Drosophila melanogaster</i> · {t("培养皿远征", "Petri Expedition")}</p>
-              <h1 className="h3-h1">
+              <h1 className="h3-h1 h3-h1-long">
                 {t(
-                  <><span className="ln">一只机械果蝇，</span><span className="ln">十二波虫潮，</span><span className="ln">最后是 <span className="h3-amber">MATRIARCH-08</span>。</span></>,
-                  <><span className="ln">One mechanical fly.</span><span className="ln">Twelve waves of swarm.</span><span className="ln">Then <span className="h3-amber">MATRIARCH-08</span>.</span></>
+                  <><span className="ln">50 个 NAND 门做成的大脑，</span><span className="ln">已经流片到 X Layer。</span><span className="ln">它每秒做 10 次决定，替你打完十二波虫潮；</span><span className="ln">你负责商店和升级，随时按 <span className="h3-amber">E</span> 接管。</span></>,
+                  <><span className="ln">A brain made of 50 NAND gates,</span><span className="ln">taped out on X Layer.</span><span className="ln">It decides 10 times a second and fights all twelve waves for you;</span><span className="ln">you handle the shop and upgrades, and press <span className="h3-amber">E</span> to take over.</span></>
                 )}
               </h1>
             </div>
