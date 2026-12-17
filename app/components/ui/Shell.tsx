@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useLang, LangToggle } from "@/app/i18n/client";
+import { silentAccount } from "@/app/run/wallet";
 import config from "@/config/tapeout.json";
 
 /* The site's chrome: the bar and a footer that says plainly what the project is and is not. */
@@ -22,18 +24,28 @@ export function FlyMark({ size = 22 }: { size?: number }) {
 
 /* Main products first; older playable experiments stay reachable from the
    footer's Lab Archive without competing with the current game surface. */
-const MAIN: [string, string, string][] = [
-  ["/run", "开始远征", "Play PvE"],
-  ["/workshop", "工坊", "Workshop"],
-  ["/brawl", "1v1 竞技", "Arena"],
-  ["/records", "战绩", "Records"],
-  ["/rewards", "领奖", "Rewards"],
-  ["/brains", "大脑图鉴", "Brains"],
-  ["/tapeout", "流片与验证", "TapeOut"],
-  ["/research", "科研", "Research"],
-  ["/hatch", "抗量子孵化", "Quantum Hatch"],
-  ["/steam", "Steam", "Steam"],
-  ["/hardware", "智能硬件", "AI hardware"]
+type NavItem = [href: string, zh: string, en: string];
+type NavGroup = { key: string; zh: string; en: string; items: NavItem[] };
+
+/* Four top-level groups. Everything else stays in the footer. */
+const GROUPS: NavGroup[] = [
+  { key: "play", zh: "远征", en: "Expedition", items: [
+    ["/run", "开始远征", "Play expedition"],
+    ["/records", "战绩", "Records"],
+  ] },
+  { key: "train", zh: "训练", en: "Training", items: [
+    ["/workshop", "工坊", "Workshop"],
+    ["/brawl", "1v1 竞技", "Arena"],
+  ] },
+  { key: "tape", zh: "流片", en: "TapeOut", items: [
+    ["/brains", "大脑图鉴", "Brain gallery"],
+    ["/tapeout", "流片与验证", "Tape out & verify"],
+  ] },
+  { key: "lab", zh: "科研", en: "Research", items: [
+    ["/research", "研究大脑", "Research brain"],
+    ["/hatch", "抗量子孵化", "Quantum hatch"],
+    ["/hardware", "AI 硬件", "AI hardware"],
+  ] },
 ];
 
 const ARCHIVE: [string, string][] = [
@@ -67,6 +79,25 @@ const DEV: [string, string, string][] = [
 
 export function SiteNav({ here }: { here?: string }) {
   const { t } = useLang();
+  const [hasReward, setHasReward] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void silentAccount().then((account) => {
+      if (!live || !account) return;
+      void fetch("/api/v1/claims/bem", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "pending", address: account }),
+      })
+        .then((r) => r.ok ? r.json() : Promise.resolve({ rewards: [] }))
+        .then((d) => { if (live) setHasReward(Array.isArray(d.rewards) && d.rewards.length > 0); })
+        .catch(() => undefined);
+    });
+    return () => { live = false; };
+  }, []);
+
+  const isActive = (g: NavGroup) => g.items.some(([href]) => here === href || (href !== "/" && here?.startsWith(`${href}/`)));
+
   return (
     <header className="nav">
       <div className="nav-in">
@@ -75,14 +106,25 @@ export function SiteNav({ here }: { here?: string }) {
           <span>TapeFly</span>
         </Link>
         <nav aria-label={t("主导航", "Main")}>
-          {MAIN.map(([href, zh, en]) => (
-            <Link key={href} href={href} className={here === href ? "on" : ""} aria-current={here === href ? "page" : undefined}>
-              {t(zh, en)}
-            </Link>
+          {GROUPS.map((g) => (
+            <details key={g.key} className={`nav-more ${isActive(g) ? "on" : ""}`}>
+              <summary>{t(g.zh, g.en)}</summary>
+              <div className="nav-menu">
+                {g.items.map(([href, zh, en]) => (
+                  <Link key={href} href={href} aria-current={here === href ? "page" : undefined}>
+                    <b>{t(zh, en)}</b>
+                    <span>{href}</span>
+                  </Link>
+                ))}
+              </div>
+            </details>
           ))}
         </nav>
-        <Link href="/run" className="nav-cta">{t("开始远征（通关领 BEM）", "Play & earn BEM")}</Link>
+        <Link href="/rewards" className={`nav-rewards ${hasReward ? "has-dot" : ""}`} aria-label={t("领奖", "Rewards")}>
+          {t("领奖", "Rewards")}{hasReward && <i className="nav-dot" aria-hidden />}
+        </Link>
         <LangToggle />
+        <Link href="/run" className="nav-cta">{t("开始远征（通关领 BEM）", "Play & earn BEM")}</Link>
       </div>
     </header>
   );

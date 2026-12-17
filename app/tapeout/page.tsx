@@ -109,6 +109,13 @@ npm run tapeout -- verify --processor 0x… --id <circuit>  # ${t("全部 4,096 
                 : t("当前配置尚未包含可核对的 X Layer 电路证明。", "The current configuration does not yet contain a verifiable X Layer circuit.")}
             </p>
             <p>{t("每次流片之后，面板都会向链上电路问完全部 4,096 个问题，并核对链上保存的字节。", "After every tape-out, the panel asks the on-chain circuit all 4,096 questions and checks the stored bytes.")}</p>
+            <p className="tp-more">
+              {t("细分核验页面：", "More verification tools: ")}
+              <Link className="link" href="/proof">Proof</Link> ·
+              <Link className="link" href="/verify">Verify</Link> ·
+              <Link className="link" href="/lineage">Lineage</Link> ·
+              <Link className="link" href="/calibrate">Calibrate</Link>
+            </p>
           </div>
         </div>
       </div>

@@ -1937,3 +1937,9 @@ details.mind > summary:hover { color: var(--chalk); border-color: var(--fog); }
 
 /* home hero: live expedition demo */
 .home2-expedition-canvas { width: 100%; height: 390px; overflow: hidden; border-radius: 18px; }
+
+/* nav: personal reward entry with an unobtrusive red dot when something is due */
+.nav-rewards { position: relative; padding: 7px 10px; border-radius: 999px; color: var(--fog); text-decoration: none; font-size: 14px; font-weight: 560; white-space: nowrap; }
+.nav-rewards:hover { color: var(--chalk); background: rgba(190, 232, 222, 0.06); }
+.nav-dot { position: absolute; top: 4px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #ff5b63; box-shadow: 0 0 0 2px rgba(6,25,30,.9); }
+@media (max-width: 760px) { .nav-rewards { padding: 6px 8px; font-size: 13px; } }
