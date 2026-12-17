@@ -72,7 +72,7 @@ npm run judge:check</code></pre>
 <h2>五、使用数据 <span class="en">Usage</span></h2>
 <table>
   <tr><th>玩家数</th><td>暂无公开统计</td></tr>
-  <tr><th>已流片的大脑数</th><td>暂无公开统计</td></tr>
+  <tr><th>已流片的大脑数</th><td><a href="https://tapefly.xyz/brains">/brains，链上逐条核验</a></td></tr>
   <tr><th>对战场次</th><td>暂无公开统计</td></tr>
   <tr><th>Genesis Passport 已领取</th><td>6,666 / 6,666（<a href="https://www.okx.com/web3/explorer/xlayer/address/0xa9dbC85dCd7B12fe122034D911739C56CCa74C1A">链上合约</a>）</td></tr>
 </table>

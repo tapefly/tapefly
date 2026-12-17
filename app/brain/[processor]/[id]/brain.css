@@ -1,0 +1,6 @@
+.brain-page { max-width: 860px; padding-block: 56px; }
+.brain-page code { word-break: break-all; }
+.brain-grid { display: grid; gap: 10px; margin: 22px 0; }
+.brain-grid > div { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid rgba(185,156,255,.24); border-radius: 12px; background: rgba(23,19,28,.72); }
+.brain-grid small { color: var(--mute); font-size: 11px; }
+.brain-card { margin-top: 20px; padding: 16px; border: 1px solid rgba(232,167,91,.4); border-radius: 14px; background: rgba(232,167,91,.08); display: grid; gap: 6px; }

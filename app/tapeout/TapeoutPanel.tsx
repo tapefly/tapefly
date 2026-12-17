@@ -23,6 +23,13 @@ type Eth = { request: (a: { method: string; params?: unknown[] }) => Promise<unk
 const eth = (): Eth | null => (typeof window !== "undefined" && (window as unknown as { ethereum?: Eth }).ethereum) || null;
 const okb = (v: bigint) => `${Number(formatEther(v)).toLocaleString(undefined, { maximumFractionDigits: 6 })} OKB`;
 const bem = (v: bigint, decimals: number) => `${Number(formatUnits(v, decimals)).toLocaleString(undefined, { maximumFractionDigits: 8 })} BEM`;
+/** v1 soft cap: keeps player tape-outs cheap and the arena fast. */
+const MAX_GATES = 128;
+async function sha256Hex(bytes: `0x${string}`): Promise<string> {
+  const raw = bytes.slice(2).match(/.{2}/g)?.map((x) => parseInt(x, 16)) ?? [];
+  const digest = await crypto.subtle.digest("SHA-256", new Uint8Array(raw));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 interface Done { processor: string; id: string; tx: string; check: string; ok: boolean | null }
 
@@ -45,6 +52,7 @@ export default function TapeoutPanel({ tapeflyProcessor }: { tapeflyProcessor: s
     const params = new URLSearchParams(location.search);
     const wantedProcessor = params.get("processor") ?? (params.get("brain") === "flyone" ? localStorage.getItem("tapefly.research.processor") : null);
     if (wantedProcessor && isAddress(wantedProcessor)) setProc(wantedProcessor);
+    if (params.get("brain") === "expedition") setWhich("expedition");
     try {
       setMineCode(localStorage.getItem("tapefly.build"));
       const raw = localStorage.getItem(EXPEDITION_KEY);
@@ -139,7 +147,12 @@ export default function TapeoutPanel({ tapeflyProcessor }: { tapeflyProcessor: s
 
   const tapeout = async () => {
     if (!info || !account) return;
-    setErr(""); setBusy(t("先免费模拟一次，确认流片会成功…", "Checking the tape-out would succeed (free)…"));
+    setErr("");
+    if (netlist.gates.length > MAX_GATES) {
+      setErr(t(`这个大脑有 ${netlist.gates.length} 门，v1 流片上限 ${MAX_GATES} 门。请在 Workshop 用优化功能减门后再来。`, `This brain has ${netlist.gates.length} gates; the v1 tape-out cap is ${MAX_GATES}. Optimise it in the Workshop first.`));
+      return;
+    }
+    setBusy(t("先免费模拟一次，确认流片会成功…", "Checking the tape-out would succeed (free)…"));
     try {
       const args = [bytes as `0x${string}`, netlist.nIn, netlist.nOut] as const;
       const sim = await pub.simulateContract({ account, address: info.address, abi: PROCESSOR_ABI, functionName: "tapeout", args, value: info.tapeoutFee });
@@ -155,6 +168,17 @@ export default function TapeoutPanel({ tapeflyProcessor }: { tapeflyProcessor: s
       setBusy("");
       const v = await verifyCircuit(pub, netlist, info.address, id, (n, total) => setDone({ ...d, check: t(`已核对 ${n} / ${total} 个答案…`, `Checked ${n} of ${total} answers…`) }));
       setDone({ ...d, ok: v.ok, check: v.ok ? t(`核对通过：全部答案一致${v.storedMatches ? "，链上存的字节也一致" : ""}。`, `Verified: ${v.reason}${v.storedMatches ? ", and the stored bytes match" : ""}.`) : t(`不一致：${v.reason}`, `Mismatch: ${v.reason}`) });
+      if (v.ok && account) {
+        try {
+          await fetch("/api/v1/brains", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              processor: info.address, circuitId: id.toString(), owner: account, tx: hash,
+              gates: netlist.gates.length, netlistSha256: await sha256Hex(netlistBytes(netlist) as `0x${string}`),
+            }),
+          });
+        } catch { /* indexing is best-effort; the circuit is already on chain */ }
+      }
       await load();
     } catch (e) { setErr((e as Error).message.split("\n")[0]); setBusy(""); }
   };

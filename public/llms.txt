@@ -42,7 +42,7 @@ Full dated list with links: https://tapefly.xyz/buildx
 - No token today, no presale, no promised returns.
 
 ## Usage
-- Player counts, player tape-outs and arena totals: no public statistics yet; nothing is claimed here.
+- Player tape-outs: listed and chain-verified at https://tapefly.xyz/brains (homepage count comes from the same verified index). Arena totals: no public statistics yet.
 
 ## Links
 - Play: https://tapefly.xyz/

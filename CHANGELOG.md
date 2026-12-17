@@ -2,6 +2,14 @@
 
 Notable public changes to TapeFly are recorded here.
 
+## [0.8.0] - 2026-12-17
+
+### Added
+- One-click tape-out from the run result modal: the expedition brain is prepared and opened directly in `/tapeout?brain=expedition`.
+- A v1 tape-out cap of 128 gates with an in-panel optimisation hint.
+- Player brain index: `/api/v1/brains` verifies netlist and owner on X Layer before listing; `/brains` and `/brain/<processor>/<id>` show player circuits, designer, tape-out tx and netlist SHA-256.
+- Live player tape-out count on the homepage, sourced from the verified index.
+
 ## [0.7.0] - 2026-12-09
 
 ### Added

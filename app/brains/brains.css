@@ -1,0 +1,7 @@
+.brains-page { max-width: 900px; padding-block: 56px; }
+.brains-count { margin: 18px 0 10px; font-weight: 700; }
+.brains-list { display: grid; gap: 8px; }
+.brain-row { display: grid; gap: 3px; padding: 13px 16px; border: 1px solid rgba(185,156,255,.24); border-radius: 12px; background: rgba(23,19,28,.72); text-decoration: none; color: inherit; }
+.brain-row span { color: var(--mute); font-size: 12px; }
+.brain-row .ok { color: #7fd49b; }
+.brain-row .bad { color: #ff8a95; }

@@ -225,15 +225,15 @@ export default function TapeOutModal({ state, lang, runId, runToken, replayToken
               was survived: a lost run's chip is just as real, and the player
               reasonably expects to save it. Rewards stay victory-only. */}
           {!brain.mismatch && (
-            <button
-              type="button"
+            <Link
               className="run-btn primary"
+              href="/tapeout?brain=expedition"
               onClick={seal}
             >
               {sealed
-                ? t("已准备 X Layer 流片负载（前往 /tapeout 签名）", "X Layer Payload Prepared (Sign on /tapeout)")
-                : t(`烧录 ${brain.gates} NAND 流片为 Circuit NFT`, `Burn ${brain.gates} NAND & Tape Out Circuit NFT`)}
-            </button>
+                ? t("已准备 · 前往 /tapeout 签名", "Ready · sign on /tapeout")
+                : t(`把这颗 ${brain.gates} 门大脑流片到 X Layer →`, `Tape this ${brain.gates}-gate brain out on X Layer →`)}
+            </Link>
           )}
           <button type="button" className="run-btn" onClick={copyBytes} disabled={!!brain.mismatch}>
             {copied ? t("已复制字节", "Bytes Copied") : t("复制 TapeOut 字节", "Copy TapeOut Bytes")}

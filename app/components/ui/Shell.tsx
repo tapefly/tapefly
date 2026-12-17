@@ -28,6 +28,7 @@ const MAIN: [string, string, string][] = [
   ["/brawl", "1v1 竞技", "Arena"],
   ["/records", "战绩", "Records"],
   ["/rewards", "领奖", "Rewards"],
+  ["/brains", "大脑图鉴", "Brains"],
   ["/tapeout", "流片与验证", "TapeOut"],
   ["/research", "科研", "Research"],
   ["/hatch", "抗量子孵化", "Quantum Hatch"],
