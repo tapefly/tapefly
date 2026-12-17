@@ -17,16 +17,15 @@ import { sealManifest, sealWorkshopBrain, SEAL_MAX_INPUTS } from "../sim/worksho
 const LEVELS = WLEVELS.filter((l) => l.goal.kind !== "free");
 const ok = (g: ReturnType<typeof gradeDesign>) => g.cleared && g.problems.length === 0;
 
-test("chapter 1 is fully open, while later chapters expose only their opener", () => {
-  const completed = {};
+test("every workshop level is open from the first visit", () => {
   for (const chapter of [1, 2, 3]) {
     const levels = WLEVELS.filter((level) => level.chapter === chapter);
-    assert.equal(workshopLevelUnlocked(levels[0], completed), true);
-    for (const level of levels.slice(1)) {
-      assert.equal(workshopLevelUnlocked(level, completed), chapter === 1, level.id);
+    for (const level of levels) {
+      assert.equal(workshopLevelUnlocked(level, {}), true, level.id);
+      assert.equal(workshopLevelUnlocked(level, { [level.id]: true }), true, `${level.id} replay`);
     }
-    assert.equal(workshopLevelUnlocked(levels[1], { [levels[1].id]: true }), true, `${levels[1].id} replay`);
   }
+  assert.equal(WLEVELS.filter((l) => l.chapter !== 0).length, 21); // campaign levels, plus one sandbox
 });
 
 test("every workshop level: the reference design clears it within the rules", () => {

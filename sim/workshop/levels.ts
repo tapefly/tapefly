@@ -630,13 +630,11 @@ export const WLEVELS: WLevel[] = [
   }
 ];
 
-/** Chapter 1 is fully open. Later chapters expose only their first level.
-    Levels the player has already cleared stay replayable. */
+/** Every Workshop level is open from the first visit. There is no chapter
+    gate: reviewers and new players can jump straight to any of the 21 levels. */
 export function workshopLevelUnlocked(
-  level: WLevel,
-  completed: Readonly<Record<string, unknown>>,
+  _level: WLevel,
+  _completed: Readonly<Record<string, unknown>>,
 ): boolean {
-  if (level.chapter <= 1) return true;
-  if (completed[level.id]) return true;
-  return WLEVELS.find((candidate) => candidate.chapter === level.chapter)?.id === level.id;
+  return true;
 }
